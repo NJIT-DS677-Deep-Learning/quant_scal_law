@@ -1,6 +1,6 @@
 """The matching rule must reproduce the tables in sections 3 and 6 of the protocol.
 
-Run from the repository root: python -m unittest discover tests
+Run from the repository root: pytest
 """
 import sys
 import unittest
