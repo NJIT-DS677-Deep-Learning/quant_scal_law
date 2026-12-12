@@ -27,7 +27,7 @@ No result on the evaluation dataset exists at this stage.
 
 The full protocol is in [`PREREGISTRATION.md`](PREREGISTRATION.md). It was fixed before any model was evaluated on the dataset. The frozen version is the commit tagged `prereg-frozen`.
 
-**[TO BE REVISED]** Freeze commit hash: *to be added after the freeze commit.*
+Freeze commit hash: a7de0329228f7494feb8bb3b08fe1b55e80d3ad3
 
 In brief:
 
