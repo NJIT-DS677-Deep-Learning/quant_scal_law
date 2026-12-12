@@ -17,13 +17,15 @@ from matching import MODELS, checkpoints  # noqa: E402
 RNG = np.random.default_rng(0)
 
 
-def write(results, budget, fp16_means, int4_means=None):
+def write(results, budget, fp16_means, int4_means=None, platform="wulver", int4_platform=None):
     """Synthetic results: 1,000 noisy losses per configuration with the given means."""
     steps = checkpoints(budget)
     for precision, means in [("fp16", fp16_means), ("int4", int4_means or {})]:
         for m, mu in means.items():
             losses = mu + RNG.normal(0, 0.3, 1000)
+            plat = int4_platform if (precision == "int4" and int4_platform) else platform
             data = {"model": m, "step": steps[m], "precision": precision, "sample_sha256": "x",
+                    "platform": plat,
                     "losses": losses.tolist(), "mean_loss": float(losses.mean())}
             analysis.result_path(results, m, steps[m], precision).write_text(json.dumps(data))
 
@@ -33,6 +35,8 @@ FP16 = dict(zip(MODELS, [4.0, 3.5, 3.4, 3.6, 3.9]))   # A = pythia-410m, B = pyt
 
 class TestVerdict(unittest.TestCase):
     def setUp(self):
+        global RNG
+        RNG = np.random.default_rng(0)   # same data in every test, whatever the test order
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = self.tmp.name
 
@@ -77,6 +81,11 @@ class TestVerdict(unittest.TestCase):
     def test_missing_int4_is_untestable(self):
         write(self.dir, "C0", FP16, {"pythia-410m": 3.8})
         self.assertTrue(self.verdict()[-1]["verdict"].startswith("Untestable"))
+
+    def test_mixed_platforms_refused(self):
+        write(self.dir, "C0", FP16, {"pythia-410m": 3.8, "pythia-1b": 3.7}, int4_platform="colab")
+        with self.assertRaises(AssertionError):
+            self.verdict()
 
     def test_interval_matches_scipy(self):
         d = RNG.normal(0.1, 1, 1000)
