@@ -1,0 +1,36 @@
+name: ds677
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy<2
+  - scipy
+  - pandas
+  - scikit-learn
+  - matplotlib
+  - seaborn
+  - plotly
+  - jupyterlab
+  - ipykernel
+  - ipywidgets
+  - tqdm
+  - pyyaml
+  - omegaconf
+  - rich
+  - pip
+  - pip:
+    - --extra-index-url https://download.pytorch.org/whl/cu124
+    - torch
+    - torchvision
+    - torchaudio
+    - pyarrow>=15,<18
+    - lightning
+    - torchmetrics
+    - einops
+    - transformers
+    - datasets
+    - accelerate
+    - safetensors
+    - tensorboard
+    - wandb
+    - bitsandbytes
