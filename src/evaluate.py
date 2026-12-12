@@ -2,11 +2,16 @@
 
     python src/evaluate.py --model pythia-70m --step 143000 --precision int4
     python src/evaluate.py --model pythia-70m --step 143000 --precision int4 --smoke
+    python src/evaluate.py --model pythia-70m --step 143000 --precision int4 --smoke --scratch natural
 
-With --smoke, only the scratch text is evaluated and nothing is written. Without
+With --smoke, only scratch text is evaluated and nothing is written: either one
+repeated sentence (default) or the first four 512-token chunks of the original prose
+in tests/fixtures/scratch_natural.txt. --batch-size is accepted only with --smoke, for
+diagnostics; evaluation runs always use batch 1. Without
 --smoke, the run is refused unless the git tag eval-v1 exists, HEAD is that tag or a
 descendant of it, and tracked files are unmodified (PREREGISTRATION.md, section 9).
-Output: experiments/results/<model>_step<N>_<precision>.json.
+Output: experiments/results/<platform>/<model>_step<N>_<precision>.json, where <platform>
+is wulver or colab, so that results from different platforms never share a folder.
 """
 import argparse
 import hashlib
@@ -37,6 +42,8 @@ BATCH_SIZE = 1
 
 SCRATCH = ("The committee met on a wet Tuesday to decide how the old harbour "
            "should be repaired, and nobody agreed about the cost of the stone. ") * 60
+SCRATCH_NATURAL = ROOT / "tests" / "fixtures" / "scratch_natural.txt"
+NATURAL_CHUNKS = 4
 
 
 def git(*args):
@@ -99,7 +106,6 @@ def metadata(args):
                      "cuda": torch.version.cuda, "transformers": transformers.__version__,
                      "bitsandbytes": bitsandbytes.__version__, "accelerate": accelerate.__version__},
         "git_commit": git("rev-parse", "HEAD").stdout.strip(),
-        "batch_size": BATCH_SIZE,
     }
 
 
@@ -108,10 +114,15 @@ def main():
     p.add_argument("--model", required=True, choices=MODELS)
     p.add_argument("--step", required=True, type=int)
     p.add_argument("--precision", required=True, choices=["fp16", "int8", "int4"])
-    p.add_argument("--smoke", action="store_true", help="evaluate the scratch text only; write nothing")
+    p.add_argument("--smoke", action="store_true", help="evaluate scratch text only; write nothing")
+    p.add_argument("--scratch", choices=["repeated", "natural"], default="repeated",
+                   help="scratch text for --smoke")
+    p.add_argument("--batch-size", type=int, default=BATCH_SIZE, help="--smoke diagnostics only")
     args = p.parse_args()
+    if not args.smoke and (args.scratch != "repeated" or args.batch_size != BATCH_SIZE):
+        p.error("--scratch and --batch-size are accepted only with --smoke")
 
-    out_path = RESULTS / f"{args.model}_step{args.step}_{args.precision}.json"
+    out_path = RESULTS / detect_platform() / f"{args.model}_step{args.step}_{args.precision}.json"
     if not args.smoke:
         check_eval_tag()
         if out_path.exists():
@@ -119,8 +130,12 @@ def main():
     assert torch.cuda.is_available(), "a CUDA GPU is required"
 
     tok = data.tokenizer()
-    if args.smoke:
+    if args.smoke and args.scratch == "repeated":
         ids = np.array([tok(SCRATCH, add_special_tokens=False)["input_ids"][:data.SEQ_LEN]], dtype=np.int64)
+    elif args.smoke:
+        text = tok(SCRATCH_NATURAL.read_text(), add_special_tokens=False)["input_ids"]
+        n = data.SEQ_LEN
+        ids = np.array([text[i * n:(i + 1) * n] for i in range(NATURAL_CHUNKS)], dtype=np.int64)
     else:
         ids = data.load_sample(tok)
     assert ids.shape[1] == data.SEQ_LEN
@@ -133,13 +148,14 @@ def main():
 
     torch.cuda.reset_peak_memory_stats()
     t0 = time.time()
-    losses = document_losses(model, ids, BATCH_SIZE)
+    losses = document_losses(model, ids, args.batch_size)
     torch.cuda.synchronize()
     eval_seconds = time.time() - t0
     infer_peak = torch.cuda.max_memory_allocated()
 
     result = metadata(args)
     result.update({
+        "batch_size": args.batch_size,
         "smoke": args.smoke,
         "n_docs": len(losses),
         "load_seconds": round(load_seconds, 1), "eval_seconds": round(eval_seconds, 1),
@@ -148,12 +164,14 @@ def main():
     })
 
     if args.smoke:
+        result["scratch"] = args.scratch
+        result["chunk_losses"] = losses.tolist()
         print(json.dumps(result, indent=2))
         return
 
     result["sample_sha256"] = hashlib.sha256(data.SAMPLE_IDS.read_bytes()).hexdigest()
     result["losses"] = losses.tolist()
-    RESULTS.mkdir(parents=True, exist_ok=True)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(result, indent=1))
     print(f"wrote {out_path}: mean loss {result['mean_loss']:.4f} over {len(losses)} documents")
 
