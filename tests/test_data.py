@@ -1,6 +1,6 @@
 """Checks on experiments/sample_ids.csv. The rebuild test downloads the parquet file and tokenizer.
 
-Run from the repository root: python -m unittest discover tests
+Run from the repository root: pytest
 """
 import sys
 import unittest
