@@ -1,7 +1,7 @@
 """Primary analysis and verdict (PREREGISTRATION.md, sections 5 to 7).
 
-Reads the per-configuration results files written by src/evaluate.py and prints the
-verdict. Run from the repository root:
+Reads the per-configuration results files written by src/evaluate.py, prints the
+verdict and saves it as verdict.json in the results folder. Run from the repository root:
 
     python src/analysis.py --results experiments/results/wulver
 
@@ -47,20 +47,49 @@ def verdict_from_interval(lo, hi):
     return "Claim not supported"
 
 
+class ResultsError(ValueError):
+    """A results file is unusable or inconsistent with the others of its comparison."""
+
+
+def check_files(files):
+    """Refuse non-finite or inconsistent results files ({label: result dict}).
+
+    Each file must hold 1,000 finite losses with a finite mean, batch size 1 and smoke
+    false; all must share sample_sha256, platform and GPU name (README, "Clarifications
+    after the freeze", entries 2 to 4).
+    """
+    for label, r in files.items():
+        losses = np.asarray(r["losses"], dtype=np.float64)
+        if not np.isfinite(losses).all() or not np.isfinite(r["mean_loss"]):
+            raise ResultsError(f"{label}: non-finite loss values")
+        if r["n_docs"] != 1000 or losses.shape != (1000,):
+            raise ResultsError(f"{label}: expected 1000 documents, found n_docs={r['n_docs']}, {losses.size} losses")
+        if r["batch_size"] != 1:
+            raise ResultsError(f"{label}: batch_size is {r['batch_size']}, expected 1")
+        if r["smoke"] is not False:
+            raise ResultsError(f"{label}: smoke run, not an evaluation run")
+    for key in ["sample_sha256", "platform", "gpu"]:
+        values = {r[key] for r in files.values()}
+        if len(values) != 1:
+            raise ResultsError(f"results of one comparison differ in {key}: "
+                               + ", ".join(f"{label}={r[key]}" for label, r in files.items()))
+
+
 def analyse_budget(results, budget):
     """Section 5 at one budget. Returns a dict describing A, B, d and the verdict.
 
-    All results entering one comparison must come from a single platform
-    (README, "Clarifications after the freeze", entry 2).
+    The five 16-bit files are checked before A is chosen, and all seven files (five 16-bit,
+    A and B at 4-bit) together before d is computed.
     """
     steps = checkpoints(budget)
-    fp16, platforms = {}, set()
+    files = {}
     for m in MODELS:
         r = load_result(results, m, steps[m], "fp16")
         if r is None:
             raise FileNotFoundError(f"missing 16-bit result: {result_path(results, m, steps[m], 'fp16')}")
-        fp16[m] = r["mean_loss"]
-        platforms.add(r["platform"])
+        files[f"{m} fp16"] = r
+    check_files(files)
+    fp16 = {m: files[f"{m} fp16"]["mean_loss"] for m in MODELS}
 
     a = min(MODELS, key=lambda m: fp16[m])
     out = {"budget": budget, "fp16_mean_loss": fp16, "A": a}
@@ -76,12 +105,10 @@ def analyse_budget(results, budget):
         out["verdict"] = "Untestable (A or B has no 4-bit result)"
         return out
 
-    platforms |= {ra["platform"], rb["platform"]}
-    assert len(platforms) == 1, f"results of budget {budget} come from more than one platform: {platforms}"
-    out["platform"] = platforms.pop()
-    assert ra["sample_sha256"] == rb["sample_sha256"], "A and B were evaluated on different samples"
+    files.update({f"{a} int4": ra, f"{b} int4": rb})
+    check_files(files)
+    out.update({"platform": ra["platform"], "gpu": ra["gpu"], "sample_sha256": ra["sample_sha256"]})
     la, lb = np.asarray(ra["losses"]), np.asarray(rb["losses"])
-    assert la.shape == lb.shape == (1000,), (la.shape, lb.shape)
     mean, lo, hi = paired_interval(la - lb)
     out.update({"int4_mean_loss": {a: float(la.mean()), b: float(lb.mean())},
                 "n": len(la), "mean_d": float(mean), "ci95": [float(lo), float(hi)],
@@ -105,8 +132,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--results", required=True, help="folder of results files, e.g. experiments/results/wulver")
     args = parser.parse_args()
-    for res in primary_verdict(args.results):
-        print(json.dumps(res, indent=2))
+    analyses = primary_verdict(args.results)
+    out = Path(args.results) / "verdict.json"
+    out.write_text(json.dumps(analyses, indent=2) + "\n")
+    print(json.dumps(analyses, indent=2))
+    print(f"saved {out}")
 
 
 if __name__ == "__main__":
