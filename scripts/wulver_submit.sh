@@ -2,18 +2,19 @@
 # Run from WSL. Brings the clone on Wulver to a git reference and submits one job per
 # configuration of a group (see scripts/run_configs.py).
 #
-#   scripts/wulver_submit.sh <ref> <group> [--smoke]
+#   scripts/wulver_submit.sh <ref> <group> [--smoke [--scratch natural]]
 #   scripts/wulver_submit.sh main smoke --smoke     # smoke jobs at the latest main
+#   scripts/wulver_submit.sh main smoke --smoke --scratch natural
 #   scripts/wulver_submit.sh eval-v1 c0             # primary budget, 16-bit and 4-bit
 #
 # The checkout is changed only when no qsl_eval job is queued or running, because queued
 # jobs read the code when they start. Configurations whose results file exists are skipped.
 set -eo pipefail
-[ $# -ge 2 ] || { sed -n '2,9p' "$0"; exit 1; }
+[ $# -ge 2 ] || { sed -n '2,11p' "$0"; exit 1; }
 
-ssh wulver bash -s -- "$1" "$2" "${3:-}" <<'REMOTE'
+ssh wulver bash -s -- "$@" <<'REMOTE'
 set -eo pipefail
-REF=$1; GROUP=$2; SMOKE=$3
+REF=$1; GROUP=$2; shift 2; EXTRA="$*"
 REPO=/course/2026/fall/ds/677/ikoutis/no239/quant_scal_law
 cd "$REPO"
 
@@ -35,11 +36,11 @@ echo "code on Wulver: $(git rev-parse HEAD) ($(git describe --tags --always))"
 
 mkdir -p experiments/wulver/logs
 python3 scripts/run_configs.py --group "$GROUP" --list | while read -r MODEL STEP PRECISION; do
-    if [ -z "$SMOKE" ] && [ -e "experiments/results/${MODEL}_step${STEP}_${PRECISION}.json" ]; then
+    if [ -z "$EXTRA" ] && [ -e "experiments/results/wulver/${MODEL}_step${STEP}_${PRECISION}.json" ]; then
         echo "skip (exists): ${MODEL}_step${STEP}_${PRECISION}"
         continue
     fi
-    echo -n "$MODEL step$STEP $PRECISION $SMOKE: "
-    sbatch --parsable experiments/wulver/eval.sbatch "$MODEL" "$STEP" "$PRECISION" $SMOKE
+    echo -n "$MODEL step$STEP $PRECISION $EXTRA: "
+    sbatch --parsable experiments/wulver/eval.sbatch "$MODEL" "$STEP" "$PRECISION" $EXTRA
 done
 REMOTE
