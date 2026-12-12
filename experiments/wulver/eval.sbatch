@@ -1,6 +1,6 @@
 #!/bin/bash -l
 # One configuration per job. Submitted from the repository root by scripts/wulver_submit.sh:
-#   sbatch experiments/wulver/eval.sbatch <model> <step> <precision> [--smoke]
+#   sbatch experiments/wulver/eval.sbatch <model> <step> <precision> [--smoke [--scratch natural]]
 #SBATCH --job-name=qsl_eval
 #SBATCH --output=experiments/wulver/logs/%x.%j.out
 #SBATCH --partition=course_gpu
@@ -19,19 +19,19 @@ conda activate /course/2026/fall/ds/677/ikoutis/no239/envs/ds677
 export HF_HOME=/course/2026/fall/ds/677/ikoutis/no239/hf_cache
 set -eo pipefail
 
-MODEL=$1; STEP=$2; PRECISION=$3; SMOKE=${4:-}
+MODEL=$1; STEP=$2; PRECISION=$3; shift 3; EXTRA="$*"
 cd "$SLURM_SUBMIT_DIR"
 
 echo "job $SLURM_JOB_ID on $(hostname), $(date -Is)"
-echo "config: $MODEL step$STEP $PRECISION $SMOKE"
+echo "config: $MODEL step$STEP $PRECISION $EXTRA"
 echo "code: $(git rev-parse HEAD) ($(git describe --tags --always))"
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
 
-if [ "$SMOKE" = "--smoke" ]; then
+if [[ " $EXTRA " == *" --smoke "* ]]; then
     # Check that the compute node can fetch the dataset file and build the 1,000 sequences.
     # This tokenizes only; no model is loaded and no loss is computed.
     python -c "import sys; sys.path.insert(0, 'src'); import data; print('sample tokens:', data.load_sample().shape)"
 fi
 
-python src/evaluate.py --model "$MODEL" --step "$STEP" --precision "$PRECISION" $SMOKE
+python src/evaluate.py --model "$MODEL" --step "$STEP" --precision "$PRECISION" $EXTRA
 echo "finished $(date -Is)"
