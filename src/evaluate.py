@@ -35,6 +35,13 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "experiments" / "results"
 EVAL_TAG = "eval-v1"
 
+# On Wulver every evaluation run uses one GPU slice type (README, "Clarifications after
+# the freeze", entry 3). A job given another slice exits with EXIT_WRONG_SLICE before
+# loading anything, and scripts/wulver_resubmit.sh submits it again.
+WULVER_GPU = "MIG 2g.10gb"
+EXIT_WRONG_SLICE = 3
+EXIT_NONFINITE = 4
+
 # One document per forward pass for every configuration. The fp16 kernels give slightly
 # different losses at different batch shapes; a fixed batch of 1 removes that effect and
 # reproduces the reference values of the inspection notebook.
@@ -87,6 +94,18 @@ def document_losses(model, ids, batch_size):
     return torch.cat(out).double().numpy()
 
 
+def gpu_refusal(platform_name, gpu_name, smoke):
+    """Reason to refuse a run on this GPU, or None. Smoke runs are exempt."""
+    if smoke or platform_name != "wulver" or WULVER_GPU in gpu_name:
+        return None
+    return f"refused: GPU is '{gpu_name}'; evaluation runs on Wulver require '{WULVER_GPU}'"
+
+
+def nonfinite_positions(losses):
+    """Sample positions (0-based) whose loss is NaN or infinite."""
+    return [int(i) for i in np.flatnonzero(~np.isfinite(losses))]
+
+
 def detect_platform():
     if "COLAB_RELEASE_TAG" in os.environ:
         return "colab"
@@ -128,6 +147,10 @@ def main():
         if out_path.exists():
             sys.exit(f"refused: {out_path} already exists")
     assert torch.cuda.is_available(), "a CUDA GPU is required"
+    refusal = gpu_refusal(detect_platform(), torch.cuda.get_device_name(0), args.smoke)
+    if refusal:
+        print(refusal, flush=True)
+        sys.exit(EXIT_WRONG_SLICE)
 
     tok = data.tokenizer()
     if args.smoke and args.scratch == "repeated":
@@ -152,6 +175,11 @@ def main():
     torch.cuda.synchronize()
     eval_seconds = time.time() - t0
     infer_peak = torch.cuda.max_memory_allocated()
+
+    bad = nonfinite_positions(losses)
+    if bad:   # a technical failure (README, "Clarifications after the freeze", entry 4)
+        print(f"failed: {len(bad)} non-finite document losses at sample positions {bad}; nothing written", flush=True)
+        sys.exit(EXIT_NONFINITE)
 
     result = metadata(args)
     result.update({
