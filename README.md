@@ -61,11 +61,15 @@ The claim approved at Milestone 2 on November 8, 2026 is preserved in [`report/M
 
 ## Clarifications after the freeze
 
-The frozen protocol states that deviations are recorded in its section 12. To keep the frozen file identical to the tagged version, post-freeze notes are recorded here instead. Both entries below were made before any evaluation on the dataset.
+The frozen protocol states that deviations are recorded in its section 12. To keep the frozen file identical to the tagged version, post-freeze notes are recorded here instead. All entries below were made before any evaluation on the dataset.
 
 1. **December 12, 2026.** Batch size is fixed at 1 for every configuration. Smoke tests on scratch text showed that the loss depends slightly on batch size (pythia-70m at 4-bit: 0.4250 at batch 1, 0.4188 at batches of 4 to 32). A single batch size for all models removes this as a source of difference between models. This clarifies the measurement and does not change the verdict rule.
 
 2. **December 12, 2026.** All configurations that enter one comparison (the five models of one compute budget, at both 16-bit and 4-bit) are taken from a single platform. Wulver is used. If Wulver cannot complete a budget's full set, the whole set for that budget is taken from Colab; single configurations are never mixed across platforms. Smoke tests on scratch text showed platform-dependent differences of up to 0.01 in the loss for pythia-70m. This clarifies section 7 of the protocol and does not change the verdict rule.
+
+3. **December 12, 2026.** On Wulver, every evaluation run uses one GPU slice type (NVIDIA A100, MIG 2g.10gb). A job assigned another slice type exits without evaluating and is resubmitted. All results entering one comparison must carry the same GPU name. A diagnostic on original scratch prose (pythia-70m, four chunks of 512 tokens, batch 1) gave mean differences of -0.0028 (16-bit) and -0.0062 (4-bit) between Colab and a Wulver 2g slice, and +0.0072 (4-bit) between a Wulver 1g and 2g slice; repeated runs on the same slice type were identical. Four chunks cannot distinguish a systematic offset from zero-mean numerical noise, so the rule is adopted as a precaution. This tightens entry 2 and does not change the verdict rule.
+
+4. **December 12, 2026.** A configuration that produces a non-finite loss for any document is treated as a technical failure under section 7 of the protocol. If that configuration is needed to select model A (any 16-bit result at the budget), or is A or B at 4-bit, the verdict at that budget is untestable. No other model or precision setting is substituted.
 
 ## Links
 
@@ -160,7 +164,13 @@ scripts/wulver_submit.sh main smoke --smoke    # smoke test on scratch text
 scripts/wulver_submit.sh eval-v1 c0            # evaluation runs, primary budget
 ```
 
-5. Copy results (`experiments/results/wulver/`) and job logs back into the local clone. Existing local results files are never overwritten:
+5. Jobs that exit because they were given a GPU slice other than MIG 2g.10gb (exit code 3) are resubmitted, at most five times per configuration:
+
+```bash
+scripts/wulver_resubmit.sh
+```
+
+6. Copy results (`experiments/results/wulver/`) and job logs back into the local clone. Existing local results files are never overwritten:
 
 ```bash
 scripts/wulver_fetch.sh
@@ -187,6 +197,8 @@ Each platform's results are kept in their own folder, and one comparison uses on
 ```bash
 python src/analysis.py --results experiments/results/wulver
 ```
+
+The verdict is also saved as `verdict.json` in that folder. Results files that are non-finite or inconsistent (different sample, platform or GPU name, a batch size other than 1, a smoke run, or fewer than 1,000 documents) are refused.
 
 ### 5. Reproducing the preliminary inspection
 
