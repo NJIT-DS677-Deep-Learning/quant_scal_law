@@ -1,8 +1,10 @@
 #!/bin/bash -l
 # One configuration per job. Submitted from the repository root by scripts/wulver_submit.sh:
 #   sbatch experiments/wulver/eval.sbatch <model> <step> <precision> [--smoke [--scratch natural]]
+# Logs go to qsl_logs/ in the course directory, outside the clone, so that logs committed to
+# the repository never collide with new ones; scripts/wulver_fetch.sh copies them back.
 #SBATCH --job-name=qsl_eval
-#SBATCH --output=experiments/wulver/logs/%x.%j.out
+#SBATCH --output=/course/2026/fall/ds/677/ikoutis/no239/qsl_logs/%x.%j.out
 #SBATCH --partition=course_gpu
 #SBATCH --account=2026-fall-ds-677-ikoutis-no239
 #SBATCH --qos=course
