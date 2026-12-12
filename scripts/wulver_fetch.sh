@@ -10,5 +10,9 @@ cd "$(git rev-parse --show-toplevel)"
 echo "logs:"
 ssh wulver "cd $REPO && tar -cf - experiments/wulver/logs" | tar -xvf - | sed 's/^/  /'
 echo "results:"
-ssh wulver "cd $REPO && if [ -d experiments/results ]; then tar -cf - experiments/results; fi" \
-    | tar -xvf - --skip-old-files --warning=existing-file 2>&1 | sed 's/^/  /' || echo "  none"
+if ssh wulver "test -d $REPO/experiments/results"; then
+    ssh wulver "cd $REPO && tar -cf - experiments/results" \
+        | tar -xvf - --skip-old-files --warning=existing-file 2>&1 | sed 's/^/  /'
+else
+    echo "  none on Wulver"
+fi
