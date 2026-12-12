@@ -1,0 +1,44 @@
+job 1774287 on n0802, 2026-12-12T18:39:30-05:00
+config: pythia-70m step143000 fp16 --smoke --scratch natural
+code: b3fbacba80776e7803e16b2d40501d266e76a5fc (prereg-frozen-38-gb3fbacb)
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+sample tokens: (1000, 512)
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights:   1%|▏         | 1/76 [00:00<01:06,  1.13it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 78.05it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1268.41it/s]
+{
+  "model": "pythia-70m",
+  "step": 143000,
+  "precision": "fp16",
+  "platform": "wulver",
+  "hostname": "n0802",
+  "slurm_job_id": "1774287",
+  "gpu": "NVIDIA A100-PCIE-40GB MIG 2g.10gb",
+  "versions": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "transformers": "5.27.1",
+    "bitsandbytes": "0.51.0",
+    "accelerate": "1.16.0"
+  },
+  "git_commit": "b3fbacba80776e7803e16b2d40501d266e76a5fc",
+  "batch_size": 1,
+  "smoke": true,
+  "n_docs": 4,
+  "load_seconds": 28.7,
+  "eval_seconds": 5.8,
+  "peak_memory_gb": {
+    "load": 0.131,
+    "inference": 0.372
+  },
+  "mean_loss": 4.16053581237793,
+  "scratch": "natural",
+  "chunk_losses": [
+    4.091310977935791,
+    4.310646057128906,
+    4.245349407196045,
+    3.9948368072509766
+  ]
+}
+finished 2026-12-12T18:41:27-05:00
