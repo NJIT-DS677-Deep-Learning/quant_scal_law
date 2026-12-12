@@ -74,11 +74,14 @@ README.md                  claim, links, how to run
 PREREGISTRATION.md         frozen test protocol
 requirements.txt           Python dependencies
 src/                       code: evaluation, sampling, checkpoint matching, analysis
+tests/                     unit tests for the code in src/
 experiments/               records: notebooks, sample list, results
 └── wulver/                Wulver job scripts and logs
 demo/                      self-contained demo notebook
 report/                    report drafts, final PDF, Milestone 2 README
 ```
+
+The unit tests are run with `pytest` from the repository root.
 
 ## How to run
 
