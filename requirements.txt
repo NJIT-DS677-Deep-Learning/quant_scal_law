@@ -12,5 +12,6 @@ pyarrow
 scipy
 scikit-learn
 matplotlib
+pytest
 
 
