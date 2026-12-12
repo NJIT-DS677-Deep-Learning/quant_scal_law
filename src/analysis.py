@@ -3,7 +3,10 @@
 Reads the per-configuration results files written by src/evaluate.py and prints the
 verdict. Run from the repository root:
 
-    python src/analysis.py [--results experiments/results]
+    python src/analysis.py --results experiments/results/wulver
+
+The folder is required: each platform's results are kept in their own folder, and one
+comparison uses one platform (README, "Clarifications after the freeze", entry 2).
 """
 import argparse
 import json
@@ -14,7 +17,6 @@ from scipy import stats
 
 from matching import MODELS, checkpoints
 
-RESULTS = Path(__file__).resolve().parents[1] / "experiments" / "results"
 BUDGET_ORDER = ["C0", "C0/4", "C0/16"]   # section 6
 
 
@@ -46,14 +48,19 @@ def verdict_from_interval(lo, hi):
 
 
 def analyse_budget(results, budget):
-    """Section 5 at one budget. Returns a dict describing A, B, d and the verdict."""
+    """Section 5 at one budget. Returns a dict describing A, B, d and the verdict.
+
+    All results entering one comparison must come from a single platform
+    (README, "Clarifications after the freeze", entry 2).
+    """
     steps = checkpoints(budget)
-    fp16 = {}
+    fp16, platforms = {}, set()
     for m in MODELS:
         r = load_result(results, m, steps[m], "fp16")
         if r is None:
             raise FileNotFoundError(f"missing 16-bit result: {result_path(results, m, steps[m], 'fp16')}")
         fp16[m] = r["mean_loss"]
+        platforms.add(r["platform"])
 
     a = min(MODELS, key=lambda m: fp16[m])
     out = {"budget": budget, "fp16_mean_loss": fp16, "A": a}
@@ -69,6 +76,9 @@ def analyse_budget(results, budget):
         out["verdict"] = "Untestable (A or B has no 4-bit result)"
         return out
 
+    platforms |= {ra["platform"], rb["platform"]}
+    assert len(platforms) == 1, f"results of budget {budget} come from more than one platform: {platforms}"
+    out["platform"] = platforms.pop()
     assert ra["sample_sha256"] == rb["sample_sha256"], "A and B were evaluated on different samples"
     la, lb = np.asarray(ra["losses"]), np.asarray(rb["losses"])
     assert la.shape == lb.shape == (1000,), (la.shape, lb.shape)
@@ -79,7 +89,7 @@ def analyse_budget(results, budget):
     return out
 
 
-def primary_verdict(results=RESULTS):
+def primary_verdict(results):
     """Apply section 5 with the fallback order of section 6. Returns the list of budget analyses."""
     analyses = []
     for budget in BUDGET_ORDER:
@@ -93,7 +103,7 @@ def primary_verdict(results=RESULTS):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--results", default=str(RESULTS))
+    parser.add_argument("--results", required=True, help="folder of results files, e.g. experiments/results/wulver")
     args = parser.parse_args()
     for res in primary_verdict(args.results):
         print(json.dumps(res, indent=2))
