@@ -3,11 +3,14 @@
     python scripts/run_configs.py --group c0 --list     # print "model step precision" lines
     python scripts/run_configs.py --group c0            # run each with src/evaluate.py
     python scripts/run_configs.py --group smoke --smoke # scratch-text smoke runs
+    python scripts/run_configs.py --group smoke --smoke --scratch natural
 
 Groups, in priority order (PROGRESS.md, Phase 3): c0 (16-bit and 4-bit at C0, decides
 the verdict), c0-int8, c0-4 (C0/4, all precisions), c0-16 (C0/16, all precisions).
-`all` is the four in that order. Existing results files are skipped; a failed
-configuration is reported and the loop continues.
+`all` is the four in that order; `smoke` and `diag-70m` are for scratch-text runs.
+Existing results files (in experiments/results/<platform>/) are skipped; a failed
+configuration is reported and the loop continues. Options other than --group, --list
+and --smoke are passed on to src/evaluate.py.
 """
 import argparse
 import subprocess
@@ -30,6 +33,7 @@ def group(name):
         "c0-16": [(m, c16[m], p) for p in PRECISIONS for m in MODELS],
         "smoke": [("pythia-70m", 143000, p) for p in PRECISIONS]
                  + [("pythia-2.8b", 1000, p) for p in ["fp16", "int4"]],
+        "diag-70m": [("pythia-70m", 143000, p) for p in ["fp16", "int4"]],   # platform diagnostic
     }
     if name == "all":
         return groups["c0"] + groups["c0-int8"] + groups["c0-4"] + groups["c0-16"]
@@ -38,10 +42,11 @@ def group(name):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--group", required=True, choices=["c0", "c0-int8", "c0-4", "c0-16", "all", "smoke"])
+    p.add_argument("--group", required=True, choices=["c0", "c0-int8", "c0-4", "c0-16", "all", "smoke", "diag-70m"])
     p.add_argument("--list", action="store_true", help="print the configurations and exit")
     p.add_argument("--smoke", action="store_true", help="pass --smoke to src/evaluate.py")
-    args = p.parse_args()
+    args, extra = p.parse_known_args()   # other options are passed on to src/evaluate.py
+    extra = (["--smoke"] if args.smoke else []) + extra
 
     configs = group(args.group)
     if args.list:
@@ -49,15 +54,16 @@ def main():
             print(m, s, prec)
         return
 
+    from evaluate import RESULTS, detect_platform   # imported here: --list needs no torch
     failed = []
     for m, s, prec in configs:
-        out = ROOT / "experiments" / "results" / f"{m}_step{s}_{prec}.json"
+        out = RESULTS / detect_platform() / f"{m}_step{s}_{prec}.json"
         if not args.smoke and out.exists():
             print(f"skip (exists): {out.name}", flush=True)
             continue
         cmd = [sys.executable, str(ROOT / "src" / "evaluate.py"), "--model", m, "--step", str(s), "--precision", prec]
-        print("$", " ".join(cmd[1:] + (["--smoke"] if args.smoke else [])), flush=True)
-        if subprocess.run(cmd + (["--smoke"] if args.smoke else [])).returncode != 0:
+        print("$", " ".join(cmd[1:] + extra), flush=True)
+        if subprocess.run(cmd + extra).returncode != 0:
             failed.append(f"{m} step{s} {prec}")
     print(f"done: {len(configs) - len(failed)} of {len(configs)} succeeded"
           + (f"; failed: {', '.join(failed)}" if failed else ""))
