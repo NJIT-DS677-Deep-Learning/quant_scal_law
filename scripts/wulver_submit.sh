@@ -7,8 +7,10 @@
 #   scripts/wulver_submit.sh main smoke --smoke --scratch natural
 #   scripts/wulver_submit.sh eval-v1 c0             # primary budget, 16-bit and 4-bit
 #
-# The checkout is changed only when no qsl_eval job is queued or running, because queued
-# jobs read the code when they start. Configurations whose results file exists are skipped.
+# The checkout is changed only when no qsl_ job is queued or running, because queued jobs
+# read the code when they start. Configurations whose results file exists are skipped.
+# Each job is named after its configuration (qsl_<model>_<step>_<precision>, or with a
+# qsl_smoke_ prefix for smoke runs), which scripts/wulver_resubmit.sh relies on.
 set -eo pipefail
 [ $# -ge 2 ] || { sed -n '2,11p' "$0"; exit 1; }
 
@@ -25,8 +27,8 @@ else
     TARGET=$(git rev-parse "$REF^{commit}")
 fi
 if [ "$TARGET" != "$(git rev-parse HEAD)" ]; then
-    if [ -n "$(squeue -h -u "$USER" -n qsl_eval)" ]; then
-        echo "refused: qsl_eval jobs are queued or running at $(git rev-parse --short HEAD); not checking out $REF"
+    if squeue -h -u "$USER" -o %j | grep -q '^qsl_'; then
+        echo "refused: qsl_ jobs are queued or running at $(git rev-parse --short HEAD); not checking out $REF"
         exit 1
     fi
     git -c advice.detachedHead=false checkout -q "$TARGET"
@@ -40,7 +42,9 @@ python3 scripts/run_configs.py --group "$GROUP" --list | while read -r MODEL STE
         echo "skip (exists): ${MODEL}_step${STEP}_${PRECISION}"
         continue
     fi
+    NAME="qsl_${MODEL}_${STEP}_${PRECISION}"
+    [ -z "$EXTRA" ] || NAME="qsl_smoke_${MODEL}_${STEP}_${PRECISION}"
     echo -n "$MODEL step$STEP $PRECISION $EXTRA: "
-    sbatch --parsable experiments/wulver/eval.sbatch "$MODEL" "$STEP" "$PRECISION" $EXTRA
+    sbatch --parsable --job-name="$NAME" experiments/wulver/eval.sbatch "$MODEL" "$STEP" "$PRECISION" $EXTRA
 done
 REMOTE
