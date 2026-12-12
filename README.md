@@ -1,31 +1,191 @@
 # Quantization-Adjusted Scaling Law Pareto Frontiers: Investigating Inference-Optimal Scaling Laws for Neural Language Models
 
-**Claim Statement**  
-The compute-optimal allocation of model parameters and pretraining tokens as determined by Hoffmann et al. [1] changes when the resulting models are deployed under constrained inference memory budgets with low-precision quantization.  
+## Claim
 
-**Core Hypothesis**  
-Post-training quantization changes the relative performance of language models with different parameter-to-token ratios [2]. Consequently, the Hoffmann et al. [1] compute-optimal pretraining configuration may differ from the inference-optimal configuration under constrained deployment memory.
+> It is claimed that 4-bit post-training quantization moves the loss-minimizing model size among compute-matched Pythia checkpoints (equal training compute, C ≈ 6ND) to a larger model than at 16-bit precision, and this claim will be tested against the 16-bit evaluation of the same checkpoints as baseline on BBC News articles from June 2025 (`RealTimeData/bbc_news_alltime`, subset `2025-06`).
 
-**Methodology**  
-Using EleutherAI's Pythia model family suite on Hugging Face, I will investigate the relationship between model size *N*, pretraining data exposure *D*, and quantization precision *b* through two complementary experimental designs:  
-  1. **Axis 1** – Fixed Pretraining Compute: Construct approximately isoFLOP configurations using ≈ 6*ND*. Compare model performance at FP16, INT8, and INT4 to investigate whether quantization changes the relative ranking of compute-equivalent configurations.  
-  2. **Axis 2** – Fixed Inference Memory: Evaluate candidate configurations under predefined VRAM budgets (e.g. 2 GB, 4 GB and 8 GB). Measure predictive performance and actual inference-memory consumption to construct deployment-optimal Pareto frontiers.
+Author: Nosa Omoregie (no239@njit.edu)  
+Course: DS 677 Deep Learning, Fall 2026, Research Track
 
-**Experimental Grid**
+> **Reading this README.** Passages marked **[TO BE REVISED]** describe parts of the project that are not finished. They state what is planned and will be replaced as the work is completed.
 
-| Dimension            | Values                                        |
-| -------------------- | --------------------------------------------- |
-| Model sizes          | 70M, 160M, 410M, 1B, 2.8B                     |
-| Training checkpoints | 1K, 10K, 50K, 143K steps                      |
-| Precision            | FP16, INT8, INT4                              |
-| Evaluation           | Cross-entropy, perplexity, zero-shot accuracy |
-| Deployment           | Peak VRAM and inference latency               |
+## Project status
 
-**References**  
-[1] J. Hoffmann et al., "Training compute-optimal large language models," in *Proc. 36th Conf. Neural Inf. Process. Syst.*, New Orleans, LA, USA, Nov. 28–Dec. 9, 2022, pp. 30016–30030.  
-[2]  T. Kumar et al., "Scaling Laws for Precision," 2024, *arXiv:2411.04330v2*.
+**[TO BE REVISED]** as each stage is completed.
 
-**Contributor**  
-Nosa Omoregie (no239@njit.edu)
+| Stage | Status |
+|---|---|
+| Preliminary data inspection and technical checks | Done: `experiments/prelim_data_inspection.ipynb` |
+| Test protocol frozen | Done: `PREREGISTRATION.md`, git tag `prereg-frozen` |
+| Evaluation code | Not started |
+| Runs on Colab and Wulver | Not started |
+| Analysis, report and video | Not started |
 
- 
+No result on the evaluation dataset exists at this stage.
+
+## How the claim is tested
+
+The full protocol is in [`PREREGISTRATION.md`](PREREGISTRATION.md). It was fixed before any model was evaluated on the dataset. The frozen version is the commit tagged `prereg-frozen`.
+
+**[TO BE REVISED]** Freeze commit hash: *to be added after the freeze commit.*
+
+In brief:
+
+1. **Compute-matched checkpoints.** Five Pythia models are compared at equal training compute, C ≈ 6ND, where N is the non-embedding parameter count and D is the number of training tokens seen. Larger models are taken from earlier in training.
+
+   | Model | Non-embedding parameters | Checkpoint |
+   |---|---|---|
+   | pythia-70m | 18,915,328 | step143000 |
+   | pythia-160m | 85,056,000 | step32000 |
+   | pythia-410m | 302,311,424 | step9000 |
+   | pythia-1b | 805,736,448 | step3000 |
+   | pythia-2.8b | 2,517,652,480 | step1000 |
+
+2. **Data.** 1,000 BBC News articles from June 2025, published about four and a half years after the Pythia training data was assembled. The first 512 tokens of each article are evaluated. Duplicate articles are removed before sampling.
+
+3. **Baseline.** The same checkpoints evaluated at 16-bit precision. Model A is the one with the lowest mean 16-bit loss. Model B is the next larger model.
+
+4. **Test.** For each article, d = (4-bit loss of A) − (4-bit loss of B). The verdict depends only on the 95% confidence interval for the mean of d.
+
+   | 95% interval for mean d | Verdict |
+   |---|---|
+   | Entirely above 0 | Claim holds |
+   | Entirely below 0 | Claim fails |
+   | Contains 0 | Claim not supported |
+
+Fallback budgets, secondary analyses and known limitations are listed in the protocol.
+
+### Relationship to the Milestone 2 claim
+
+The claim approved at Milestone 2 on November 8, 2026 is preserved in [`report/M2README.md`](report/M2README.md). The substance is unchanged: the configuration that is best at full precision is not the best once quantized. The present wording adds a direction, a named baseline and a named dataset, and limits the claim to what Pythia checkpoints can test.
+
+## Links
+
+**[TO BE REVISED]**
+
+- Final report (PDF): *to be added*
+- Video presentation: *to be added*
+- Demo notebook: *to be added in* `demo/`
+
+## Repository layout
+
+```
+README.md                  claim, links, how to run
+PREREGISTRATION.md         frozen test protocol
+requirements.txt           Python dependencies
+src/                       code: evaluation, sampling, checkpoint matching, analysis
+experiments/               records: notebooks, sample list, results
+└── wulver/                Wulver job scripts and logs
+demo/                      self-contained demo notebook
+report/                    report drafts, final PDF, Milestone 2 README
+```
+
+## How to run
+
+### 1. Requirements
+
+- Python 3.11 or later.
+- A CUDA GPU for the 8-bit and 4-bit runs. Quantization through bitsandbytes does not run on a CPU.
+- A free Hugging Face account and a read token. Each user supplies their own token.
+
+Three libraries are pinned so that every platform runs the same model and quantization code: `transformers==5.27.1`, `bitsandbytes==0.51.0`, `accelerate==1.16.0`. PyTorch is not pinned, and each platform keeps its own build.
+
+### 2. Local setup
+
+```bash
+git clone https://github.com/NJIT-DS677-Deep-Learning/quant_scal_law.git
+cd quant_scal_law
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+hf auth login          # paste a Hugging Face read token when asked
+```
+
+`requirements.txt` installs the GPU build of PyTorch. On a machine without a GPU it still installs and is sufficient for the sampling and analysis code, but the download is large. The `torch` line can be commented out if only those parts are needed.
+
+### 3. Google Colab
+
+1. Open a new notebook and select a GPU runtime (Runtime > Change runtime type).
+2. In the Secrets panel, add a secret named `HF_TOKEN` holding a Hugging Face read token, and turn on notebook access.
+3. Run:
+
+```python
+!git clone https://github.com/NJIT-DS677-Deep-Learning/quant_scal_law.git
+%cd quant_scal_law
+!pip -q install -r requirements.txt
+```
+
+If the repository is private, a GitHub personal access token is also required for the clone.
+
+**[TO BE REVISED]** The evaluation command will be added once the code exists. The planned form is one call per configuration:
+
+```python
+!python src/evaluate.py --model pythia-70m --step 143000 --precision int4
+```
+
+### 4. Wulver (NJIT HPC)
+
+These steps assume a DS 677 course account. Replace `<COURSE_DIR>` with the personal course directory and `<ACCOUNT>` with the course account string, both from the NJIT HPC access email.
+
+1. Build the `ds677` conda environment in the course directory by following the course Wulver guidelines (environment created with `-p`, built through a batch job, activation hook installed).
+2. Install the project dependencies into it:
+
+```bash
+module load Miniforge3
+source $(conda info --base)/etc/profile.d/conda.sh
+conda activate <COURSE_DIR>/envs/ds677
+pip install -r requirements.txt
+```
+
+3. Keep downloaded models out of the home directory, which has a small quota, and log in to Hugging Face:
+
+```bash
+export HF_HOME=<COURSE_DIR>/hf_cache
+hf auth login
+```
+
+4. Clone this repository inside the course directory.
+
+Every job script must name the partition, account, quality of service and a time limit. GPU jobs use:
+
+```bash
+#SBATCH --partition=course_gpu
+#SBATCH --account=<ACCOUNT>
+#SBATCH --qos=course
+#SBATCH --gres=gpu:a100_10g:1
+```
+
+The GPU is a 10 GB slice of an A100, and one GPU can be requested per job.
+
+**[TO BE REVISED]** Job scripts and logs will be placed in `experiments/wulver/`. The planned form is one job per configuration:
+
+```bash
+sbatch experiments/wulver/<job_script>.sh
+```
+
+Environment verified on December 12, 2026: Python 3.11.18, PyTorch 2.15.0 (CUDA 13.2), transformers 5.27.1, bitsandbytes 0.51.0.
+
+### 5. Reproducing the preliminary inspection
+
+`experiments/prelim_data_inspection.ipynb` can be run now. Open it in Colab with a GPU runtime and the `HF_TOKEN` secret, then choose Runtime > Restart session and run all. It inspects the dataset and checks the models on scratch text. It computes no loss on the evaluation dataset. A PDF of the executed notebook is in `report/prelim_data_inspection.pdf`.
+
+## Data
+
+The evaluation text comes from the Hugging Face dataset `RealTimeData/bbc_news_alltime` [4]. The dataset card states no license, and the articles are BBC copyright. The text is used for evaluation only. No article text is stored in this repository; the sample is recorded as row indices and links.
+
+## Results
+
+**[TO BE REVISED]** No results yet. This section will report the verdict on the claim, the results table and the figures.
+
+## References
+
+[1] J. Hoffmann et al., "Training compute-optimal large language models," in *Proc. 36th Conf. Neural Inf. Process. Syst.*, New Orleans, LA, USA, Nov. 28–Dec. 9, 2022, pp. 30016–30030.
+
+[2] T. Kumar et al., "Scaling laws for precision," 2024, *arXiv:2411.04330v2*.
+
+[3] S. Biderman, H. Schoelkopf, Q. Anthony, H. Bradley, K. O'Brien, E. Hallahan, M. A. Khan, S. Purohit, U. S. S. Prashanth, E. Raff, A. Skowron, L. Sutawika, and O. van der Wal, "Pythia: A suite for analyzing large language models across training and scaling," 2023, *arXiv:2304.01373*. 
+
+[4] Y. Li, F. Guerin, and C. Lin, "LatestEval: Addressing data contamination in language model evaluation through dynamic and time-sensitive test construction," in *Proc. AAAI Conf. Artif. Intell.*, vol. 38, no. 17, 2024, pp. 18600–18607.
+
+[5] L. Gao, S. Biderman, S. Black, L. Golding, T. Hoppe, C. Foster, J. Phang, H. He, A. Thite, N. Nabeshima, S. Presser, and C. Leahy, "The Pile: An 800GB dataset of diverse text for language modeling," 2020, *arXiv:2101.00027*. 
+
