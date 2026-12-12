@@ -59,6 +59,14 @@ Fallback budgets, secondary analyses and known limitations are listed in the pro
 
 The claim approved at Milestone 2 on November 8, 2026 is preserved in [`report/M2README.md`](report/M2README.md). The substance is unchanged: the configuration that is best at full precision is not the best once quantized. The present wording adds a direction, a named baseline and a named dataset, and limits the claim to what Pythia checkpoints can test.
 
+## Clarifications after the freeze
+
+The frozen protocol states that deviations are recorded in its section 12. To keep the frozen file identical to the tagged version, post-freeze notes are recorded here instead. Both entries below were made before any evaluation on the dataset.
+
+1. **December 12, 2026.** Batch size is fixed at 1 for every configuration. Smoke tests on scratch text showed that the loss depends slightly on batch size (pythia-70m at 4-bit: 0.4250 at batch 1, 0.4188 at batches of 4 to 32). A single batch size for all models removes this as a source of difference between models. This clarifies the measurement and does not change the verdict rule.
+
+2. **December 12, 2026.** All configurations that enter one comparison (the five models of one compute budget, at both 16-bit and 4-bit) are taken from a single platform. Wulver is used. If Wulver cannot complete a budget's full set, the whole set for that budget is taken from Colab; single configurations are never mixed across platforms. Smoke tests on scratch text showed platform-dependent differences of up to 0.01 in the loss for pythia-70m. This clarifies section 7 of the protocol and does not change the verdict rule.
+
 ## Links
 
 **[TO BE REVISED]**
@@ -115,7 +123,7 @@ Colab runs go through [`experiments/colab_launcher.ipynb`](experiments/colab_lau
 2. Set `REF`, `GROUP` and `SMOKE` in the first code cell, then run all cells.
    - Smoke test on scratch text: `REF = "main"`, `GROUP = "smoke"`, `SMOKE = True`.
    - Evaluation runs: `REF = "eval-v1"`, `GROUP` one of `c0`, `c0-int8`, `c0-4`, `c0-16` or `all`, `SMOKE = False`. The groups are listed in priority order in `scripts/run_configs.py`.
-3. The results files are downloaded as a zip archive at the end, to be committed from a local clone.
+3. The results files, written to `experiments/results/colab/`, are downloaded as a zip archive at the end, to be committed from a local clone.
 
 The models and the dataset are public, so no Hugging Face token is required. A token stored as the Colab secret `HF_TOKEN`, with notebook access turned on, raises the download rate limit.
 
@@ -152,7 +160,7 @@ scripts/wulver_submit.sh main smoke --smoke    # smoke test on scratch text
 scripts/wulver_submit.sh eval-v1 c0            # evaluation runs, primary budget
 ```
 
-5. Copy results and job logs back into the local clone:
+5. Copy results (`experiments/results/wulver/`) and job logs back into the local clone. Existing local results files are never overwritten:
 
 ```bash
 scripts/wulver_fetch.sh
@@ -171,6 +179,14 @@ Every job names the partition, account, quality of service and a time limit:
 The GPU is a 10 GB slice of an A100, and one GPU can be requested per job. Job logs are kept in `experiments/wulver/logs/`.
 
 Environment verified on December 12, 2026: Python 3.11.18, PyTorch 2.15.0 (CUDA 13.2), transformers 5.27.1, bitsandbytes 0.51.0, accelerate 1.16.0.
+
+### Analysis
+
+Each platform's results are kept in their own folder, and one comparison uses one platform. The verdict is computed from one folder, named explicitly:
+
+```bash
+python src/analysis.py --results experiments/results/wulver
+```
 
 ### 5. Reproducing the preliminary inspection
 
