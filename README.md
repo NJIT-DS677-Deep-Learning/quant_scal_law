@@ -17,7 +17,7 @@ Course: DS 677 Deep Learning, Fall 2026, Research Track
 |---|---|
 | Preliminary data inspection and technical checks | Done: `experiments/prelim_data_inspection.ipynb` |
 | Test protocol frozen | Done: `PREREGISTRATION.md`, git tag `prereg-frozen` |
-| Evaluation code | Not started |
+| Evaluation code | Done: `src/`, smoke-tested on scratch text on Colab and Wulver |
 | Runs on Colab and Wulver | Not started |
 | Analysis, report and video | Not started |
 
@@ -75,6 +75,7 @@ PREREGISTRATION.md         frozen test protocol
 requirements.txt           Python dependencies
 src/                       code: evaluation, sampling, checkpoint matching, analysis
 tests/                     unit tests for the code in src/
+scripts/                   sweep configuration runner; Wulver setup, submission and fetch
 experiments/               records: notebooks, sample list, results
 └── wulver/                Wulver job scripts and logs
 demo/                      self-contained demo notebook
@@ -108,65 +109,68 @@ hf auth login          # paste a Hugging Face read token when asked
 
 ### 3. Google Colab
 
-1. Open a new notebook and select a GPU runtime (Runtime > Change runtime type).
-2. In the Secrets panel, add a secret named `HF_TOKEN` holding a Hugging Face read token, and turn on notebook access.
-3. Run:
+Colab runs go through [`experiments/colab_launcher.ipynb`](experiments/colab_launcher.ipynb), which clones this repository at a chosen git reference, installs `requirements.txt` and calls `scripts/run_configs.py`. No experiment logic is written in the notebook.
+
+1. Open the launcher in Colab and select a GPU runtime (Runtime > Change runtime type).
+2. Set `REF`, `GROUP` and `SMOKE` in the first code cell, then run all cells.
+   - Smoke test on scratch text: `REF = "main"`, `GROUP = "smoke"`, `SMOKE = True`.
+   - Evaluation runs: `REF = "eval-v1"`, `GROUP` one of `c0`, `c0-int8`, `c0-4`, `c0-16` or `all`, `SMOKE = False`. The groups are listed in priority order in `scripts/run_configs.py`.
+3. The results files are downloaded as a zip archive at the end, to be committed from a local clone.
+
+The models and the dataset are public, so no Hugging Face token is required. A token stored as the Colab secret `HF_TOKEN`, with notebook access turned on, raises the download rate limit.
+
+One configuration can also be run directly from a clone:
 
 ```python
-!git clone https://github.com/NJIT-DS677-Deep-Learning/quant_scal_law.git
-%cd quant_scal_law
-!pip -q install -r requirements.txt
+!python src/evaluate.py --model pythia-70m --step 143000 --precision int4 --smoke
 ```
 
-If the repository is private, a GitHub personal access token is also required for the clone.
-
-**[TO BE REVISED]** The evaluation command will be added once the code exists. The planned form is one call per configuration:
-
-```python
-!python src/evaluate.py --model pythia-70m --step 143000 --precision int4
-```
+`src/evaluate.py` refuses to evaluate on the dataset (without `--smoke`) unless the git tag `eval-v1` exists, the checked-out commit is that tag or a descendant of it, and no tracked file is modified.
 
 ### 4. Wulver (NJIT HPC)
 
-These steps assume a DS 677 course account. Replace `<COURSE_DIR>` with the personal course directory and `<ACCOUNT>` with the course account string, both from the NJIT HPC access email.
+These steps assume a DS 677 course account. Replace `<COURSE_DIR>` with the personal course directory and `<ACCOUNT>` with the course account string, both from the NJIT HPC access email. The scripts in this repository contain the author's directory and account, and must be edited for another account.
 
-1. Build the `ds677` conda environment in the course directory by following the course Wulver guidelines (environment created with `-p`, built through a batch job, activation hook installed).
-2. Install the project dependencies into it:
-
-```bash
-module load Miniforge3
-source $(conda info --base)/etc/profile.d/conda.sh
-conda activate <COURSE_DIR>/envs/ds677
-pip install -r requirements.txt
-```
-
-3. Keep downloaded models out of the home directory, which has a small quota, and log in to Hugging Face:
+1. Build the `ds677` conda environment in the course directory by following the course Wulver guidelines (environment created with `-p`, built through a batch job, activation hook installed). The files used for this project are kept as a record in `experiments/wulver/` (`ds677.yml`, `install_ds677.sh`, `verify_ds677.sh` and their logs). If the environment lacks any library in `requirements.txt`, install it with `pip install -r requirements.txt` after activating the environment; `pytest` is needed only for the unit tests.
+2. Log in to Hugging Face once on a login node, keeping the cache out of the home directory, which has a small quota:
 
 ```bash
 export HF_HOME=<COURSE_DIR>/hf_cache
 hf auth login
 ```
 
-4. Clone this repository inside the course directory.
+3. One-time setup, run from a local clone: clones this repository into the course directory, creates the cache folder and checks the pinned library versions.
 
-Every job script must name the partition, account, quality of service and a time limit. GPU jobs use:
+```bash
+ssh wulver 'bash -s' < scripts/wulver_setup.sh
+```
+
+4. Submit jobs from a local clone. The script brings the clone on Wulver to the given git reference and submits one job per configuration with `experiments/wulver/eval.sbatch`. Configurations whose results file already exists are skipped.
+
+```bash
+scripts/wulver_submit.sh main smoke --smoke    # smoke test on scratch text
+scripts/wulver_submit.sh eval-v1 c0            # evaluation runs, primary budget
+```
+
+5. Copy results and job logs back into the local clone:
+
+```bash
+scripts/wulver_fetch.sh
+```
+
+Every job names the partition, account, quality of service and a time limit:
 
 ```bash
 #SBATCH --partition=course_gpu
 #SBATCH --account=<ACCOUNT>
 #SBATCH --qos=course
 #SBATCH --gres=gpu:a100_10g:1
+#SBATCH --time=00:45:00
 ```
 
-The GPU is a 10 GB slice of an A100, and one GPU can be requested per job.
+The GPU is a 10 GB slice of an A100, and one GPU can be requested per job. Job logs are kept in `experiments/wulver/logs/`.
 
-**[TO BE REVISED]** Job scripts and logs will be placed in `experiments/wulver/`. The planned form is one job per configuration:
-
-```bash
-sbatch experiments/wulver/<job_script>.sh
-```
-
-Environment verified on December 12, 2026: Python 3.11.18, PyTorch 2.15.0 (CUDA 13.2), transformers 5.27.1, bitsandbytes 0.51.0.
+Environment verified on December 12, 2026: Python 3.11.18, PyTorch 2.15.0 (CUDA 13.2), transformers 5.27.1, bitsandbytes 0.51.0, accelerate 1.16.0.
 
 ### 5. Reproducing the preliminary inspection
 
