@@ -34,7 +34,7 @@ fi
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "refused: tracked files modified on Wulver"; exit 1; }
 echo "code on Wulver: $(git rev-parse HEAD) ($(git describe --tags --always))"
 
-mkdir -p experiments/wulver/logs
+mkdir -p /course/2026/fall/ds/677/ikoutis/no239/qsl_logs
 python3 scripts/run_configs.py --group "$GROUP" --list | while read -r MODEL STEP PRECISION; do
     if [ -z "$EXTRA" ] && [ -e "experiments/results/wulver/${MODEL}_step${STEP}_${PRECISION}.json" ]; then
         echo "skip (exists): ${MODEL}_step${STEP}_${PRECISION}"
