@@ -17,7 +17,7 @@ else
     git clone -q https://github.com/NJIT-DS677-Deep-Learning/quant_scal_law.git "$REPO"
     echo "cloned into $REPO"
 fi
-mkdir -p "$COURSE/hf_cache" "$REPO/experiments/wulver/logs"
+mkdir -p "$COURSE/hf_cache" "$COURSE/qsl_logs"
 
 module load Miniforge3 >/dev/null 2>&1
 source "$(conda info --base)/etc/profile.d/conda.sh"
