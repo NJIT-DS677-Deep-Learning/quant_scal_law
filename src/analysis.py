@@ -55,8 +55,8 @@ def check_files(files):
     """Refuse non-finite or inconsistent results files ({label: result dict}).
 
     Each file must hold 1,000 finite losses with a finite mean, batch size 1 and smoke
-    false; all must share sample_sha256, platform and GPU name (README, "Clarifications
-    after the freeze", entries 2 to 4).
+    false and must record the weight files it loaded; all must share sample_sha256, platform,
+    GPU name and git commit (README, "Clarifications after the freeze", entries 2 to 5).
     """
     for label, r in files.items():
         losses = np.asarray(r["losses"], dtype=np.float64)
@@ -68,7 +68,9 @@ def check_files(files):
             raise ResultsError(f"{label}: batch_size is {r['batch_size']}, expected 1")
         if r["smoke"] is not False:
             raise ResultsError(f"{label}: smoke run, not an evaluation run")
-    for key in ["sample_sha256", "platform", "gpu"]:
+        if not r.get("weights", {}).get("files"):
+            raise ResultsError(f"{label}: no record of the weight files loaded")
+    for key in ["sample_sha256", "platform", "gpu", "git_commit"]:
         values = {r[key] for r in files.values()}
         if len(values) != 1:
             raise ResultsError(f"results of one comparison differ in {key}: "
