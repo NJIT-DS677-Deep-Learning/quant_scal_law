@@ -1,0 +1,9 @@
+job 1774464 on n0802, 2026-12-12T19:24:14-05:00
+config: pythia-410m step2000 fp16 
+code: b82835fa01ca2cbfce798b4db6d743b70fa48f50 (eval-v1)
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights:   0%|          | 1/292 [00:00<04:37,  1.05it/s]Loading weights:   1%|          | 2/292 [00:01<02:19,  2.08it/s]Loading weights:  40%|███▉      | 116/292 [00:01<00:01, 169.47it/s]Loading weights:  57%|█████▋    | 165/292 [00:01<00:00, 142.23it/s]Loading weights:  68%|██████▊   | 199/292 [00:01<00:00, 155.93it/s]Loading weights:  78%|███████▊  | 229/292 [00:02<00:00, 150.37it/s]Loading weights:  87%|████████▋ | 254/292 [00:02<00:00, 159.43it/s]Loading weights:  95%|█████████▌| 278/292 [00:02<00:00, 172.51it/s]Loading weights: 100%|██████████| 292/292 [00:02<00:00, 127.59it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1114.88it/s]
+wrote /mmfs1/course/2026/fall/ds/677/ikoutis/no239/quant_scal_law/experiments/results/wulver/pythia-410m_step2000_fp16.json: mean loss 3.8014 over 1000 documents
+finished 2026-12-12T19:25:05-05:00
