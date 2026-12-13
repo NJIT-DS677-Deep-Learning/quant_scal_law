@@ -1,0 +1,9 @@
+job 1775289 on n0802, 2026-12-12T23:09:39-05:00
+config: pythia-1b step256 fp16 
+code: 1c9ef2d194e607dc39a790cbaa012009d294eab7 (eval-v2-2-g1c9ef2d)
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights:   1%|          | 1/196 [00:00<01:08,  2.86it/s]Loading weights:  37%|███▋      | 72/196 [00:00<00:00, 201.71it/s]Loading weights:  56%|█████▌    | 110/196 [00:00<00:00, 227.32it/s]Loading weights:  73%|███████▎  | 144/196 [00:00<00:00, 247.50it/s]Loading weights:  90%|████████▉ | 176/196 [00:00<00:00, 258.16it/s]Loading weights: 100%|██████████| 196/196 [00:00<00:00, 219.59it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1648.95it/s]
+wrote /mmfs1/course/2026/fall/ds/677/ikoutis/no239/quant_scal_law/experiments/results/wulver/pythia-1b_step256_fp16.json: mean loss 6.2859 over 1000 documents
+finished 2026-12-12T23:10:34-05:00
