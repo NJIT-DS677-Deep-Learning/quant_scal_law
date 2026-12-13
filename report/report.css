@@ -1,0 +1,28 @@
+/* Print stylesheet for report/report.md (built by scripts/build_report.py). */
+@page { size: Letter; margin: 0.75in 0.75in 0.8in 0.75in; }
+html { font-size: 10.5pt; }
+body { font-family: "Cambria", "Times New Roman", serif;  /* lining digits: C0, not Co */ color: #191919; line-height: 1.38;
+       max-width: none; margin: 0; padding: 0; }
+h1 { font-size: 1.55rem; line-height: 1.25; margin: 0 0 0.6rem 0; }
+h2 { font-size: 1.25rem; margin: 1.4rem 0 0.5rem 0; break-after: avoid; }
+h3 { font-size: 1.05rem; margin: 1.0rem 0 0.4rem 0; break-after: avoid; }
+p, li { orphans: 3; widows: 3; }
+code { font-family: "Consolas", "DejaVu Sans Mono", monospace; font-size: 0.88em;
+       overflow-wrap: anywhere; }
+a { color: #1a5fb4; overflow-wrap: anywhere; }
+blockquote { margin: 0.7rem 0; padding: 0.4rem 0.8rem; border-left: 3px solid #999;
+             background: #f5f5f5; }
+blockquote p { margin: 0.2rem 0; }
+hr { border: none; border-top: 1px solid #ccc; margin: 1.2rem 0; }
+table { border-collapse: collapse; margin: 0.6rem 0 0.9rem 0; font-size: 0.86rem;
+        break-inside: avoid; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td { border-bottom: 1px solid #d0d0d0; padding: 0.15rem 0.5rem; text-align: left;
+         vertical-align: top; }
+th { border-bottom: 1.5px solid #555; }
+figure { margin: 0.9rem 0; break-inside: avoid; }
+figure img { width: 100%; display: block; }
+figcaption { font-size: 0.88rem; color: #333; margin-top: 0.3rem; }
+/* The 45-row appendix table is the last table in the document. */
+table:last-of-type { font-size: 0.8rem; break-inside: auto; }
