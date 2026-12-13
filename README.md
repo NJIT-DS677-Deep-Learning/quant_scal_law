@@ -18,10 +18,13 @@ Course: DS 677 Deep Learning, Fall 2026, Research Track
 | Preliminary data inspection and technical checks | Done: `experiments/prelim_data_inspection.ipynb` |
 | Test protocol frozen | Done: `PREREGISTRATION.md`, git tag `prereg-frozen` |
 | Evaluation code | Done: `src/`, smoke-tested on scratch text on Colab and Wulver |
-| Runs on Colab and Wulver | Not started |
+| Checkpoint identity verification on LAMBADA | Done: `experiments/anchor/checkpoint_verification.csv` (entry 6 below) |
+| Runs on Wulver | First sweep at `eval-v1` completed and superseded (entry 5 below); re-run of all 45 configurations at `eval-v2` pending |
+| Runs on Colab (primary budget, exploratory) | Pending |
+| Plotting code and demo notebook | Done: `src/plots.py` (tested on made-up results only), `demo/demo.ipynb` (skeleton, results to be filled in) |
 | Analysis, report and video | Not started |
 
-No result on the evaluation dataset exists at this stage.
+No valid result on the evaluation dataset exists at this stage: the results of the `eval-v1` sweep are superseded.
 
 ## How the claim is tested
 
@@ -81,7 +84,7 @@ The frozen protocol states that deviations are recorded in its section 12. To ke
 
 - Final report (PDF): *to be added*
 - Video presentation: *to be added*
-- Demo notebook: *to be added in* `demo/`
+- Demo notebook: [`demo/demo.ipynb`](demo/demo.ipynb) (runs on scratch text; places for the project results are marked)
 
 ## Repository layout
 
@@ -89,11 +92,17 @@ The frozen protocol states that deviations are recorded in its section 12. To ke
 README.md                  claim, links, how to run
 PREREGISTRATION.md         frozen test protocol
 requirements.txt           Python dependencies
-src/                       code: evaluation, sampling, checkpoint matching, analysis
-tests/                     unit tests for the code in src/
-scripts/                   sweep configuration runner; Wulver setup, submission and fetch
-experiments/               records: notebooks, sample list, results
-└── wulver/                Wulver job scripts and logs
+requirements-anchor.txt    extra libraries for the replication anchor (Colab only)
+src/                       code: evaluation, weight selection, sampling, checkpoint matching,
+                           analysis, figures, replication anchor
+tests/                     unit tests for the code in src/ and scripts/
+scripts/                   sweep configuration runner; Wulver setup, submission, resubmission
+                           and fetch; checkpoint and branch audits
+experiments/               records: notebooks, sample list, audits
+├── results/wulver/        results files from Wulver (superseded/ holds the eval-v1 set)
+├── results/colab/         results files from Colab
+├── anchor/                LAMBADA replication anchor and checkpoint verification
+└── wulver/                Wulver environment files, job script and logs
 demo/                      self-contained demo notebook
 report/                    report drafts, final PDF, Milestone 2 README
 ```
@@ -130,10 +139,17 @@ Colab runs go through [`experiments/colab_launcher.ipynb`](experiments/colab_lau
 1. Open the launcher in Colab and select a GPU runtime (Runtime > Change runtime type).
 2. Set `REF`, `GROUP` and `SMOKE` in the first code cell, then run all cells.
    - Smoke test on scratch text: `REF = "main"`, `GROUP = "smoke"`, `SMOKE = True`.
-   - Evaluation runs: `REF = "eval-v1"`, `GROUP` one of `c0`, `c0-int8`, `c0-4`, `c0-16` or `all`, `SMOKE = False`. The groups are listed in priority order in `scripts/run_configs.py`.
+   - Evaluation runs: `REF = "eval-v2"`, `GROUP` one of `c0`, `c0-int8`, `c0-4`, `c0-16` or `all`, `SMOKE = False`. The groups are listed in priority order in `scripts/run_configs.py`.
 3. The results files, written to `experiments/results/colab/`, are downloaded as a zip archive at the end, to be committed from a local clone.
 
 The models and the dataset are public, so no Hugging Face token is required. A token stored as the Colab secret `HF_TOKEN`, with notebook access turned on, raises the download rate limit.
+
+Notes on Colab:
+
+- Evaluation runs use a fresh runtime (Runtime > Disconnect and delete runtime, then connect again) in which only `requirements.txt` has been installed. The replication anchor installs the LM Evaluation Harness (`requirements-anchor.txt`), which changes other libraries (it downgrades `huggingface_hub`, which then has to be restored to 2.7.0); a runtime used for the anchor is not reused for evaluation runs.
+- A free Colab account has one GPU runtime at a time. Another open runtime has to be disconnected first.
+- Results are kept only while the runtime lives. The launcher downloads them as a zip archive at the end, to the browser's download folder.
+- Colab results are written to `experiments/results/colab/` and are never mixed with Wulver results in one comparison (README, "Clarifications after the freeze", entry 2).
 
 One configuration can also be run directly from a clone:
 
@@ -141,19 +157,24 @@ One configuration can also be run directly from a clone:
 !python src/evaluate.py --model pythia-70m --step 143000 --precision int4 --smoke
 ```
 
-`src/evaluate.py` refuses to evaluate on the dataset (without `--smoke`) unless the git tag `eval-v1` exists, the checked-out commit is that tag or a descendant of it, and no tracked file is modified.
+`src/evaluate.py` refuses to evaluate on the dataset (without `--smoke`) unless the git tag `eval-v2` exists, the checked-out commit is that tag or a descendant of it, and no tracked file is modified.
 
 ### 4. Wulver (NJIT HPC)
 
 These steps assume a DS 677 course account. Replace `<COURSE_DIR>` with the personal course directory and `<ACCOUNT>` with the course account string, both from the NJIT HPC access email. The scripts in this repository contain the author's directory and account, and must be edited for another account.
 
 1. Build the `ds677` conda environment in the course directory by following the course Wulver guidelines (environment created with `-p`, built through a batch job, activation hook installed). The files used for this project are kept as a record in `experiments/wulver/` (`ds677.yml`, `install_ds677.sh`, `verify_ds677.sh` and their logs). If the environment lacks any library in `requirements.txt`, install it with `pip install -r requirements.txt` after activating the environment; `pytest` is needed only for the unit tests.
-2. Log in to Hugging Face once on a login node, keeping the cache out of the home directory, which has a small quota:
+2. Log in to Hugging Face once on a login node. The home directory has a small quota, so the token and the model cache are kept in the course directory. Activate the environment first (the `hf` command is installed in it), then set `HF_HOME` before logging in, so that the token is saved under that folder:
 
 ```bash
+module load Miniforge3
+conda activate <COURSE_DIR>/envs/ds677
 export HF_HOME=<COURSE_DIR>/hf_cache
-hf auth login
+hf auth login          # paste a Hugging Face read token when asked
+hf auth whoami         # checks the login
 ```
+
+   Every job script sets the same `HF_HOME` (`export HF_HOME=<COURSE_DIR>/hf_cache` in `experiments/wulver/eval.sbatch`), so jobs find the token and reuse the downloaded models.
 
 3. One-time setup, run from a local clone: clones this repository into the course directory, creates the cache folder and checks the pinned library versions.
 
@@ -165,7 +186,7 @@ ssh wulver 'bash -s' < scripts/wulver_setup.sh
 
 ```bash
 scripts/wulver_submit.sh main smoke --smoke    # smoke test on scratch text
-scripts/wulver_submit.sh eval-v1 c0            # evaluation runs, primary budget
+scripts/wulver_submit.sh eval-v2 c0            # evaluation runs, primary budget
 ```
 
 5. Jobs that exit because they were given a GPU slice other than MIG 2g.10gb (exit code 3) are resubmitted, at most five times per configuration:
@@ -192,6 +213,19 @@ Every job names the partition, account, quality of service and a time limit:
 
 The GPU is a 10 GB slice of an A100, and one GPU can be requested per job. Job logs are kept in `experiments/wulver/logs/`.
 
+Optional: the scripts above open several SSH connections. With connection sharing, the NJIT login (password and Duo) is needed once, and later connections reuse it. Add to `~/.ssh/config` on the local machine:
+
+```
+Host wulver
+    HostName wulver.njit.edu
+    User <UCID>
+    ControlMaster auto
+    ControlPath ~/.ssh/cm-%r@%h-%p
+    ControlPersist 8h
+```
+
+`ssh wulver` then opens the shared connection; `ssh -O exit wulver` closes it.
+
 Environment verified on December 12, 2026: Python 3.11.18, PyTorch 2.15.0 (CUDA 13.2), transformers 5.27.1, bitsandbytes 0.51.0, accelerate 1.16.0.
 
 ### Analysis
@@ -202,7 +236,21 @@ Each platform's results are kept in their own folder, and one comparison uses on
 python src/analysis.py --results experiments/results/wulver
 ```
 
-The verdict is also saved as `verdict.json` in that folder. Results files that are non-finite or inconsistent (different sample, platform or GPU name, a batch size other than 1, a smoke run, or fewer than 1,000 documents) are refused.
+The verdict is also saved as `verdict.json` in that folder. Results files that are non-finite or inconsistent (different sample, platform, GPU name or git commit, a batch size other than 1, a smoke run, fewer than 1,000 documents, or no record of the weight files loaded) are refused.
+
+Figures are made from one folder in the same way. They are descriptive and do not change the verdict:
+
+```bash
+python src/plots.py --results experiments/results/wulver --out report/figures
+```
+
+### Which weights are loaded
+
+Each Pythia checkpoint is a branch (`step<N>`) of the model's Hugging Face repository. In `EleutherAI/pythia-2.8b`, many step branches hold the step's own weights as two split files and also a copy of the final model's single file `model.safetensors`; loading by branch name alone then loads the final model (README, "Clarifications after the freeze", entry 5). `src/weights.py` therefore chooses the files from the Hub metadata: the single file when it is the only weight file, the split files when the single file is identical to the one on `main`, and a refusal in any other case. A non-final step whose chosen files equal the final model's is refused, and every results file records the names and SHA-256 hashes of the files loaded. `scripts/audit_checkpoints.py` and `scripts/audit_branches.py` check the choice for all evaluated checkpoints.
+
+### Demo
+
+[`demo/demo.ipynb`](demo/demo.ipynb) runs the method on `pythia-70m` at 16-bit, 8-bit and 4-bit on original scratch prose, in a few minutes on one GPU. Open it in Colab with a GPU runtime and run all cells; it clones the repository and installs `requirements.txt` itself.
 
 ### 5. Reproducing the preliminary inspection
 
