@@ -1,0 +1,100 @@
+{
+  "repository": "EleutherAI/pythia",
+  "commit": "a19eecb807ec2c79a39ebf18108816e6ffffc1d5",
+  "task": "lambada_openai",
+  "step": 143000,
+  "readme_warning": "All evaluations were run using the **to-do** commit of the language model evaluation harness almost years ago and may not be reproducible by the current version.",
+  "note": "No evals/pythia-v1/pythia-1b folder exists at this commit. The value for pythia-1b is read from pythia-1b-bf16, the run released as EleutherAI/pythia-1b (the Pythia README states that pythia-1b was trained in bf16); its config names pretrained=EleutherAI/pythia-v1.1-1b-bf16.",
+  "models": {
+    "pythia-70m": {
+      "path": "evals/pythia-v1/pythia-70m/zero-shot/70m_step143000.json",
+      "acc": 0.18455268775470599,
+      "acc_stderr": 0.00540468283118203,
+      "ppl": 142.42891015470678,
+      "ppl_stderr": 6.043810708201551,
+      "config": {
+        "model": "hf-causal",
+        "model_args": "pretrained=EleutherAI/pythia-v1.1-70m,revision=step143000",
+        "num_fewshot": 0,
+        "batch_size": 16,
+        "device": "cuda:7",
+        "no_cache": true,
+        "limit": null,
+        "bootstrap_iters": 100000,
+        "description_dict": {}
+      }
+    },
+    "pythia-160m": {
+      "path": "evals/pythia-v1/pythia-160m/zero-shot/160m_step143000.json",
+      "acc": 0.3283524160683097,
+      "acc_stderr": 0.006542638265686499,
+      "ppl": 38.064877017771195,
+      "ppl_stderr": 1.4363799633211518,
+      "config": {
+        "model": "hf-causal",
+        "model_args": "pretrained=EleutherAI/pythia-v1.1-160m,revision=step143000",
+        "num_fewshot": 0,
+        "batch_size": 16,
+        "device": "cuda:7",
+        "no_cache": true,
+        "limit": null,
+        "bootstrap_iters": 100000,
+        "description_dict": {}
+      }
+    },
+    "pythia-410m": {
+      "path": "evals/pythia-v1/pythia-410m/zero-shot/410m_step143000.json",
+      "acc": 0.5162041529206287,
+      "acc_stderr": 0.006962318518940979,
+      "ppl": 10.828202624445215,
+      "ppl_stderr": 0.32326570778646707,
+      "config": {
+        "model": "hf-causal",
+        "model_args": "pretrained=EleutherAI/pythia-v1.1-410m,revision=step143000",
+        "num_fewshot": 0,
+        "batch_size": 16,
+        "device": "cuda:7",
+        "no_cache": true,
+        "limit": null,
+        "bootstrap_iters": 100000,
+        "description_dict": {}
+      }
+    },
+    "pythia-1b": {
+      "path": "evals/pythia-v1/pythia-1b-bf16/zero-shot/1b-bf16_step143000.json",
+      "acc": 0.5620027168639627,
+      "acc_stderr": 0.006912211029495663,
+      "ppl": 7.915689653023117,
+      "ppl_stderr": 0.2116655204984578,
+      "config": {
+        "model": "hf-causal",
+        "model_args": "use_accelerate=True,pretrained=EleutherAI/pythia-v1.1-1b-bf16,revision=step143000",
+        "num_fewshot": 0,
+        "batch_size": 32,
+        "device": null,
+        "no_cache": true,
+        "limit": null,
+        "bootstrap_iters": 100000,
+        "description_dict": {}
+      }
+    },
+    "pythia-2.8b": {
+      "path": "evals/pythia-v1/pythia-2.8b/zero-shot/2.8b_step143000.json",
+      "acc": 0.6471958082670289,
+      "acc_stderr": 0.006657279471298494,
+      "ppl": 5.036126385825113,
+      "ppl_stderr": 0.11928530740583779,
+      "config": {
+        "model": "hf-causal",
+        "model_args": "pretrained=EleutherAI/pythia-v1.1-2.8b,revision=step143000",
+        "num_fewshot": 0,
+        "batch_size": 16,
+        "device": "cuda:7",
+        "no_cache": true,
+        "limit": null,
+        "bootstrap_iters": 100000,
+        "description_dict": {}
+      }
+    }
+  }
+}
