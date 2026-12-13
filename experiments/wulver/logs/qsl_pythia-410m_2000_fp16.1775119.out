@@ -1,0 +1,31 @@
+Exception ignored in: <Finalize object, dead>
+Traceback (most recent call last):
+  File "/apps/easybuild/el9_5.x86_64/software/Miniforge3/24.11.3-0/lib/python3.12/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/apps/easybuild/el9_5.x86_64/software/Miniforge3/24.11.3-0/lib/python3.12/multiprocessing/synchronize.py", line 87, in _cleanup
+    sem_unlink(name)
+FileNotFoundError: [Errno 2] No such file or directory
+Exception ignored in: <Finalize object, dead>
+Traceback (most recent call last):
+  File "/apps/easybuild/el9_5.x86_64/software/Miniforge3/24.11.3-0/lib/python3.12/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/apps/easybuild/el9_5.x86_64/software/Miniforge3/24.11.3-0/lib/python3.12/multiprocessing/synchronize.py", line 87, in _cleanup
+    sem_unlink(name)
+FileNotFoundError: [Errno 2] No such file or directory
+/apps/easybuild/el9_5.x86_64/software/Miniforge3/24.11.3-0/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 2 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/apps/easybuild/el9_5.x86_64/software/Miniforge3/24.11.3-0/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/mp-tg7xxzhc': [Errno 2] No such file or directory
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/apps/easybuild/el9_5.x86_64/software/Miniforge3/24.11.3-0/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/mp-68_kkisv': [Errno 2] No such file or directory
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+job 1775119 on n0808, 2026-12-12T22:48:57-05:00
+config: pythia-410m step2000 fp16 
+code: 1c9ef2d194e607dc39a790cbaa012009d294eab7 (eval-v2-2-g1c9ef2d)
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights:   0%|          | 1/292 [00:01<05:13,  1.08s/it]Loading weights:   1%|          | 2/292 [00:01<02:36,  1.85it/s]Loading weights:  21%|██        | 60/292 [00:01<00:02, 78.74it/s]Loading weights:  29%|██▉       | 85/292 [00:01<00:02, 73.24it/s]Loading weights:  35%|███▌      | 103/292 [00:02<00:02, 70.59it/s]Loading weights:  40%|████      | 117/292 [00:02<00:02, 69.24it/s]Loading weights:  44%|████▍     | 129/292 [00:02<00:02, 72.44it/s]Loading weights:  48%|████▊     | 140/292 [00:02<00:02, 70.57it/s]Loading weights:  51%|█████▏    | 150/292 [00:02<00:02, 70.07it/s]Loading weights:  54%|█████▍    | 159/292 [00:02<00:02, 62.21it/s]Loading weights:  58%|█████▊    | 170/292 [00:03<00:01, 67.24it/s]Loading weights:  61%|██████    | 178/292 [00:03<00:01, 64.71it/s]Loading weights:  64%|██████▎   | 186/292 [00:03<00:01, 66.77it/s]Loading weights:  66%|██████▋   | 194/292 [00:03<00:01, 51.20it/s]Loading weights:  73%|███████▎  | 212/292 [00:03<00:01, 56.31it/s]Loading weights:  76%|███████▌  | 222/292 [00:03<00:01, 59.30it/s]Loading weights:  78%|███████▊  | 229/292 [00:04<00:01, 47.86it/s]Loading weights:  83%|████████▎ | 242/292 [00:04<00:00, 52.85it/s]Loading weights:  87%|████████▋ | 254/292 [00:04<00:00, 58.54it/s]Loading weights:  90%|█████████ | 264/292 [00:04<00:00, 47.84it/s]Loading weights:  95%|█████████▌| 278/292 [00:05<00:00, 57.56it/s]Loading weights:  99%|█████████▊| 288/292 [00:05<00:00, 64.75it/s]Loading weights: 100%|██████████| 292/292 [00:05<00:00, 57.05it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1844.87it/s]
+wrote /mmfs1/course/2026/fall/ds/677/ikoutis/no239/quant_scal_law/experiments/results/wulver/pythia-410m_step2000_fp16.json: mean loss 3.8014 over 1000 documents
+finished 2026-12-12T22:50:32-05:00

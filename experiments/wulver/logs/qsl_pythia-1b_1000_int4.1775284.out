@@ -1,0 +1,9 @@
+job 1775284 on n0802, 2026-12-12T23:08:08-05:00
+config: pythia-1b step1000 int4 
+code: 1c9ef2d194e607dc39a790cbaa012009d294eab7 (eval-v2-2-g1c9ef2d)
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights:   1%|          | 1/196 [00:00<00:47,  4.13it/s]Loading weights:   1%|          | 2/196 [00:00<00:46,  4.16it/s]Loading weights:   6%|▌         | 12/196 [00:00<00:06, 27.86it/s]Loading weights:  12%|█▏        | 24/196 [00:00<00:03, 49.07it/s]Loading weights:  18%|█▊        | 36/196 [00:00<00:02, 64.20it/s]Loading weights:  24%|██▍       | 48/196 [00:00<00:01, 74.41it/s]Loading weights:  31%|███       | 60/196 [00:01<00:01, 81.09it/s]Loading weights:  37%|███▋      | 72/196 [00:01<00:01, 86.15it/s]Loading weights:  43%|████▎     | 84/196 [00:01<00:01, 89.64it/s]Loading weights:  49%|████▉     | 96/196 [00:01<00:01, 92.14it/s]Loading weights:  55%|█████▌    | 108/196 [00:01<00:00, 93.98it/s]Loading weights:  61%|██████    | 120/196 [00:01<00:00, 95.54it/s]Loading weights:  67%|██████▋   | 132/196 [00:01<00:00, 96.58it/s]Loading weights:  73%|███████▎  | 144/196 [00:01<00:00, 97.36it/s]Loading weights:  80%|███████▉  | 156/196 [00:02<00:00, 97.91it/s]Loading weights:  86%|████████▌ | 168/196 [00:02<00:00, 98.20it/s]Loading weights:  92%|█████████▏| 180/196 [00:02<00:00, 98.52it/s]Loading weights:  98%|█████████▊| 192/196 [00:02<00:00, 98.66it/s]Loading weights: 100%|██████████| 196/196 [00:02<00:00, 79.52it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1972.40it/s]
+wrote /mmfs1/course/2026/fall/ds/677/ikoutis/no239/quant_scal_law/experiments/results/wulver/pythia-1b_step1000_int4.json: mean loss 4.3863 over 1000 documents
+finished 2026-12-12T23:09:15-05:00

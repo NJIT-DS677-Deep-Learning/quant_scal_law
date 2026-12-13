@@ -1,0 +1,31 @@
+Exception ignored in: <Finalize object, dead>
+Traceback (most recent call last):
+  File "/apps/easybuild/el9_5.x86_64/software/Miniforge3/24.11.3-0/lib/python3.12/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/apps/easybuild/el9_5.x86_64/software/Miniforge3/24.11.3-0/lib/python3.12/multiprocessing/synchronize.py", line 87, in _cleanup
+    sem_unlink(name)
+FileNotFoundError: [Errno 2] No such file or directory
+Exception ignored in: <Finalize object, dead>
+Traceback (most recent call last):
+  File "/apps/easybuild/el9_5.x86_64/software/Miniforge3/24.11.3-0/lib/python3.12/multiprocessing/util.py", line 227, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/apps/easybuild/el9_5.x86_64/software/Miniforge3/24.11.3-0/lib/python3.12/multiprocessing/synchronize.py", line 87, in _cleanup
+    sem_unlink(name)
+FileNotFoundError: [Errno 2] No such file or directory
+/apps/easybuild/el9_5.x86_64/software/Miniforge3/24.11.3-0/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 2 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/apps/easybuild/el9_5.x86_64/software/Miniforge3/24.11.3-0/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/mp-q1_6cixj': [Errno 2] No such file or directory
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/apps/easybuild/el9_5.x86_64/software/Miniforge3/24.11.3-0/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/mp-la0f2ueb': [Errno 2] No such file or directory
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+job 1775120 on n0808, 2026-12-12T22:48:57-05:00
+config: pythia-1b step1000 fp16 
+code: 1c9ef2d194e607dc39a790cbaa012009d294eab7 (eval-v2-2-g1c9ef2d)
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights:   1%|          | 1/196 [00:02<07:48,  2.40s/it]Loading weights:  22%|██▏       | 44/196 [00:02<00:06, 22.02it/s]Loading weights:  27%|██▋       | 53/196 [00:03<00:06, 23.15it/s]Loading weights:  31%|███       | 60/196 [00:03<00:05, 26.11it/s]Loading weights:  34%|███▎      | 66/196 [00:03<00:05, 25.05it/s]Loading weights:  37%|███▋      | 72/196 [00:03<00:05, 21.64it/s]Loading weights:  41%|████      | 80/196 [00:04<00:04, 25.73it/s]Loading weights:  43%|████▎     | 84/196 [00:04<00:04, 24.18it/s]Loading weights:  45%|████▍     | 88/196 [00:04<00:04, 23.75it/s]Loading weights:  50%|█████     | 98/196 [00:04<00:03, 26.60it/s]Loading weights:  53%|█████▎    | 104/196 [00:04<00:03, 30.03it/s]Loading weights:  56%|█████▌    | 110/196 [00:05<00:03, 25.60it/s]Loading weights:  59%|█████▉    | 116/196 [00:05<00:02, 26.72it/s]Loading weights:  62%|██████▏   | 122/196 [00:05<00:02, 28.56it/s]Loading weights:  65%|██████▌   | 128/196 [00:05<00:02, 28.48it/s]Loading weights:  67%|██████▋   | 132/196 [00:05<00:02, 27.15it/s]Loading weights:  73%|███████▎  | 144/196 [00:06<00:01, 26.98it/s]Loading weights:  80%|███████▉  | 156/196 [00:06<00:01, 34.75it/s]Loading weights:  82%|████████▏ | 160/196 [00:06<00:01, 27.72it/s]Loading weights:  86%|████████▌ | 168/196 [00:07<00:00, 31.11it/s]Loading weights:  88%|████████▊ | 172/196 [00:07<00:00, 32.20it/s]Loading weights:  90%|████████▉ | 176/196 [00:07<00:00, 32.45it/s]Loading weights:  92%|█████████▏| 180/196 [00:07<00:00, 20.61it/s]Loading weights:  98%|█████████▊| 192/196 [00:07<00:00, 34.44it/s]Loading weights: 100%|██████████| 196/196 [00:08<00:00, 24.32it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 2119.00it/s]
+wrote /mmfs1/course/2026/fall/ds/677/ikoutis/no239/quant_scal_law/experiments/results/wulver/pythia-1b_step1000_fp16.json: mean loss 4.3812 over 1000 documents
+finished 2026-12-12T22:50:43-05:00

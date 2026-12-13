@@ -1,0 +1,9 @@
+job 1775243 on n0802, 2026-12-12T23:05:04-05:00
+config: pythia-410m step2000 int4 
+code: 1c9ef2d194e607dc39a790cbaa012009d294eab7 (eval-v2-2-g1c9ef2d)
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights:   0%|          | 1/292 [00:00<00:38,  7.63it/s]Loading weights:   1%|          | 2/292 [00:00<00:37,  7.68it/s]Loading weights:   9%|▉         | 26/292 [00:00<00:02, 94.88it/s]Loading weights:  21%|██        | 62/292 [00:00<00:01, 183.95it/s]Loading weights:  34%|███▎      | 98/292 [00:00<00:00, 236.22it/s]Loading weights:  46%|████▌     | 134/292 [00:00<00:00, 268.89it/s]Loading weights:  58%|█████▊    | 170/292 [00:00<00:00, 290.18it/s]Loading weights:  71%|███████   | 206/292 [00:00<00:00, 304.48it/s]Loading weights:  83%|████████▎ | 242/292 [00:01<00:00, 314.08it/s]Loading weights:  95%|█████████▌| 278/292 [00:01<00:00, 318.56it/s]Loading weights: 100%|██████████| 292/292 [00:01<00:00, 248.97it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 2003.01it/s]
+wrote /mmfs1/course/2026/fall/ds/677/ikoutis/no239/quant_scal_law/experiments/results/wulver/pythia-410m_step2000_int4.json: mean loss 3.8150 over 1000 documents
+finished 2026-12-12T23:05:57-05:00
