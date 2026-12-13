@@ -131,7 +131,7 @@ The Pythia repository publishes benchmark results by model and training step. Th
 
 Every accuracy is within 0.12 percentage points of the published value, and each difference is smaller than the published standard error. The one visible gap is the perplexity of `pythia-70m`, about 0.6% below the published value and still inside its published uncertainty. The Pythia README warns that the original evaluations used an in-progress version of the harness and may not reproduce exactly; that is the likely cause. The gap was not investigated further because a threshold for investigation (one percentage point of accuracy) had been set in advance and was not reached.
 
-One judgment call is recorded. No results are published under the name `pythia-1b`; the published value comes from the run labeled `pythia-1b-bf16`, which the Pythia README identifies as the released model. It is reproduced here at float16 and agrees to the fourth decimal.
+One judgment call is recorded. No results are published under the name `pythia-1b`; the published value comes from the run labeled `pythia-1b-bf16`, which the Pythia README identifies as the released model. It is reproduced here at float16 and agrees to within 0.0002.
 
 ### C.3 A second use of the anchor: verifying checkpoints
 
@@ -159,7 +159,7 @@ Three measurement choices were made after the protocol was frozen and before any
 
 The first full run (code tag `eval-v1`) produced the verdict "untestable with these models", because `pythia-2.8b` had the lowest 16-bit loss at every budget. Its losses were identical at steps 1,000, 256 and 64, which is impossible for different checkpoints. The cause is a defect in the public `pythia-2.8b` repository: 76 of its 154 step branches contain, alongside the correct weights stored as two split files, a single weight file that is a byte-for-byte copy of the final model. The standard loading function prefers the single file, so every early checkpoint silently loaded the final model. The other four model repositories are unaffected.
 
-The loader was corrected to select weight files from the branch's file list and hashes, to refuse any non-final checkpoint whose weights match the final model, and to record the hash of every file loaded. The correction was validated on a different dataset before use: with the corrected loader, `pythia-2.8b` at step 1,000 reproduces its published LAMBADA accuracy (0.0615) to every digit, where the final model scores 0.647. All 45 configurations were then re-run (code tag `eval-v2`). The 36 configurations unaffected by the defect reproduced their first-run losses exactly, document for document. The first run's results and verdict are kept in the repository under `superseded/`. At the time of the correction the 16-bit mean losses had been seen; no 4-bit comparison had been computed.
+The loader was corrected to select weight files from the branch's file list and hashes, to refuse any non-final checkpoint whose weights match the final model, and to record the hash of every file loaded. The correction was validated on a different dataset before use: with the corrected loader, `pythia-2.8b` at step 1,000 reproduces its published LAMBADA accuracy (0.0615) to every digit, where the final model scores 0.647. All 45 configurations were then re-run with the corrected code (tag `eval-v2`; the runs record commit `1c9ef2d`, whose evaluation code is identical to the tag). The 36 configurations unaffected by the defect reproduced their first-run losses exactly, document for document. The first run's results and verdict are kept in the repository under `superseded/`. At the time of the correction the 16-bit mean losses had been seen; no 4-bit comparison had been computed.
 
 ### D.4 Primary result
 
@@ -259,7 +259,7 @@ The 4-bit penalty is larger for smaller models on the compute-matched line, as e
 
 The data also reproduce, in outline, the finding of Kumar et al. that the penalty grows with training: for each of the three smaller models, the 4-bit penalty rises from its earliest checkpoint to its latest. One caution applies. Along a compute-matched line, a smaller model has both fewer parameters and more tokens per parameter, so this design cannot separate the two as causes of its larger penalty.
 
-The plain reading is one of scale. On these models, 4-bit weight quantization costs between one and five hundredths of a nat near the optimum, and 8-bit costs almost nothing. Adjacent model sizes on a compute-matched line differ by one to four tenths. For the best size to move, the penalty would have to be several times larger or the loss curve much flatter near its minimum.
+The plain reading is one of scale. At the three budgets, 4-bit weight quantization costs the best model and its larger neighbor between one and six hundredths of a nat, and 8-bit costs almost nothing. The gap between those two models is between 0.15 and 0.40. For the best size to move, the penalty would have to be several times larger or the loss curve much flatter near its minimum.
 
 ### E.3 Where the model, and the method, break
 
