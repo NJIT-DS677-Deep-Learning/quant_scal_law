@@ -8,6 +8,7 @@ context = text up to the last space, target = " " + last word, metrics perplexit
     python src/anchor.py published                  # published values -> experiments/anchor/published.json
     python src/anchor.py run --model pythia-70m     # one model on Colab (needs requirements-anchor.txt)
     python src/anchor.py run --all
+    python src/anchor.py run --model pythia-2.8b --step 1000   # early-step check of the weight loader
     python src/anchor.py compare                    # -> experiments/anchor/comparison.csv
 """
 import argparse
@@ -67,23 +68,43 @@ def fetch_published():
     print(f"wrote {OUT / 'published.json'}")
 
 
-def run(model):
-    """Evaluate one model with the harness at 16-bit and write experiments/anchor/<model>.json."""
+def run(model, step=STEP):
+    """Evaluate one checkpoint with the harness at 16-bit and write experiments/anchor/<model>[_step<N>].json.
+
+    The weights are chosen and checked by src/weights.py, as in src/evaluate.py.
+    """
     import datasets
     import huggingface_hub
     import lm_eval
     import torch
     import transformers
-    from evaluate import detect_platform, git
+    import weights
+    from evaluate import WEIGHTS_ROOT, detect_platform, git, weights_refusal
 
+    plan = weights.plan(model, step)
+    refusal = weights_refusal(plan)
+    if refusal:
+        sys.exit(refusal)
+    target = weights.fetch(plan, WEIGHTS_ROOT)
+    if plan["layout"] == "single":   # unchanged: weights and tokenizer from the repository at stepN
+        tok_revision = plan["revision"]
+        source = f"pretrained={target},revision={tok_revision}"
+    else:
+        # A split-file folder holds weights and config only. The tokenizer comes from the
+        # repository at the final step: on all 5,153 LAMBADA texts (whole text, context and
+        # target) it gives the same token ids as the step-1000 files of pythia-2.8b, whose
+        # tokenizer files lack the bos/eos entries the harness needs. revision applies only to
+        # the tokenizer here; the model is read from the local folder.
+        tok_revision = f"step{weights.FINAL_STEP}"
+        source = f"pretrained={target},tokenizer={plan['repo']},revision={tok_revision}"
     start = time.time()
     res = lm_eval.simple_evaluate(
         model="hf",
-        model_args=f"pretrained=EleutherAI/{model},revision=step{STEP},dtype=float16",
+        model_args=f"{source},dtype=float16",
         tasks=[TASK], num_fewshot=0, batch_size=BATCH_SIZE, device="cuda")
     r = res["results"][TASK]
     out = {
-        "model": model, "step": STEP, "task": TASK, "num_fewshot": 0, "dtype": "float16",
+        "model": model, "step": step, "task": TASK, "num_fewshot": 0, "dtype": "float16",
         "acc": r["acc,none"], "acc_stderr": r["acc_stderr,none"],
         "ppl": r["perplexity,none"], "ppl_stderr": r["perplexity_stderr,none"],
         "n_examples": res["n-samples"][TASK]["effective"],
@@ -93,11 +114,14 @@ def run(model):
                      "transformers": transformers.__version__, "lm_eval": lm_eval.__version__,
                      "huggingface_hub": huggingface_hub.__version__, "datasets": datasets.__version__},
         "git_commit": git("rev-parse", "HEAD").stdout.strip(),
+        "weights": {k: plan[k] for k in ["repo", "revision", "commit", "layout", "files", "main_commit"]},
+        "tokenizer_revision": tok_revision,
         "runtime_seconds": round(time.time() - start, 1),
     }
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"{model}.json").write_text(json.dumps(out, indent=2) + "\n")
-    print(f"{model}: acc {out['acc']:.4f}, ppl {out['ppl']:.3f}, n {out['n_examples']}")
+    name = model if step == STEP else f"{model}_step{step}"
+    (OUT / f"{name}.json").write_text(json.dumps(out, indent=2) + "\n")
+    print(f"{name}: acc {out['acc']:.4f}, ppl {out['ppl']:.3f}, n {out['n_examples']}")
 
 
 def compare():
@@ -129,13 +153,14 @@ def main():
     g = r.add_mutually_exclusive_group(required=True)
     g.add_argument("--model", choices=MODELS)
     g.add_argument("--all", action="store_true")
+    r.add_argument("--step", type=int, default=STEP, help="checkpoint (default: final)")
     sub.add_parser("compare")
     args = p.parse_args()
     if args.cmd == "published":
         fetch_published()
     elif args.cmd == "run":
         for m in (MODELS if args.all else [args.model]):
-            run(m)
+            run(m, args.step)
     else:
         compare()
 
