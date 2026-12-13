@@ -1,0 +1,36 @@
+{
+  "model": "pythia-160m",
+  "step": 32000,
+  "task": "lambada_openai",
+  "num_fewshot": 0,
+  "dtype": "float16",
+  "acc": 0.35493887056083834,
+  "acc_stderr": 0.006666368100412762,
+  "ppl": 31.20917610153573,
+  "ppl_stderr": 1.1370261120519707,
+  "n_examples": 5153,
+  "method": "lm-eval 0.4.13, simple_evaluate, model=hf, batch_size=16",
+  "platform": "colab",
+  "gpu": "Tesla T4",
+  "versions": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.27.1",
+    "lm_eval": "0.4.13",
+    "huggingface_hub": "2.7.0",
+    "datasets": "5.0.1"
+  },
+  "git_commit": "1613606ba3355e07680b3b9398b0fd6527281028",
+  "weights": {
+    "repo": "EleutherAI/pythia-160m",
+    "revision": "step32000",
+    "commit": "dfead30ed6021412baa93aac4dbb31f1ee82033d",
+    "layout": "single",
+    "files": {
+      "model.safetensors": "837a7b56674b9563583343fb532f92704cc394da5970b19f8ac1a443aaeb6f0a"
+    },
+    "main_commit": "50f5173d932e8e61f858120bcb800b97af589f46"
+  },
+  "tokenizer_revision": "step32000",
+  "runtime_seconds": 103.0
+}
