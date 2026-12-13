@@ -21,7 +21,7 @@
 
 ### A.1 The model
 
-The model family is Pythia [3], a suite of decoder-only transformer language models released by EleutherAI. The architecture is GPT-NeoX: token embeddings feed a stack of identical blocks, each containing multi-head causal self-attention and a feed-forward network, followed by a final layer normalization and an unembedding layer that produces a distribution over the next token. Three design choices distinguish it from the original GPT-2 layout: rotary position embeddings, which encode position by rotating query and key vectors instead of adding a learned position vector; attention and feed-forward sublayers computed in parallel from the same block input; and untied input and output embedding matrices. All models share one byte-pair-encoding tokenizer and a context length of 2,048 tokens.
+The model family is Pythia [1], a suite of decoder-only transformer language models released by EleutherAI. The architecture is GPT-NeoX: token embeddings feed a stack of identical blocks, each containing multi-head causal self-attention and a feed-forward network, followed by a final layer normalization and an unembedding layer that produces a distribution over the next token. Three design choices distinguish it from the original GPT-2 layout: rotary position embeddings, which encode position by rotating query and key vectors instead of adding a learned position vector; attention and feed-forward sublayers computed in parallel from the same block input; and untied input and output embedding matrices. All models share one byte-pair-encoding tokenizer and a context length of 2,048 tokens.
 
 Five sizes are used here.
 
@@ -37,13 +37,13 @@ Layer counts, hidden sizes and head counts are read from each model's configurat
 
 ### A.2 What Pythia contributes
 
-The contribution of Pythia is experimental control, not a new architecture. Every model was trained on the same data (the Pile [5]) in the same order, for 143,000 steps of 2,097,152 tokens each, and 154 checkpoints per model were published: step 0, powers of two up to 512, and every 1,000 steps thereafter. Because data order is shared, a checkpoint's step number determines exactly how many tokens the model has seen. That property makes it possible to assemble sets of checkpoints with approximately equal training compute without training anything.
+The contribution of Pythia is experimental control, not a new architecture. Every model was trained on the same data (the Pile [2]) in the same order, for 143,000 steps of 2,097,152 tokens each, and 154 checkpoints per model were published: step 0, powers of two up to 512, and every 1,000 steps thereafter. Because data order is shared, a checkpoint's step number determines exactly how many tokens the model has seen. That property makes it possible to assemble sets of checkpoints with approximately equal training compute without training anything.
 
 ### A.3 Related work
 
-Hoffmann et al. [1] showed that for a fixed training compute budget C ≈ 6ND (N parameters, D training tokens), loss is minimized by scaling N and D in roughly equal proportion, and that many earlier large models were too large for the data they saw. Their analysis locates the optimum along lines of constant compute. Kumar et al. [2] extended scaling laws to numerical precision and reported that the loss penalty from post-training quantization grows as a model is trained on more data. Read together, the two results suggest a question: along a line of constant compute, smaller models have seen more tokens per parameter and so should lose more when quantized, which could shift the best size toward a larger model at low precision.
+Hoffmann et al. [3] showed that for a fixed training compute budget C ≈ 6ND (N parameters, D training tokens), loss is minimized by scaling N and D in roughly equal proportion, and that many earlier large models were too large for the data they saw. Their analysis locates the optimum along lines of constant compute. Kumar et al. [4] extended scaling laws to numerical precision and reported that the loss penalty from post-training quantization grows as a model is trained on more data. Read together, the two results suggest a question: along a line of constant compute, smaller models have seen more tokens per parameter and so should lose more when quantized, which could shift the best size toward a larger model at low precision.
 
-Quantization here is weight quantization through the bitsandbytes library: 8-bit integer weights following Dettmers et al. [6] and 4-bit NormalFloat (NF4) weights following Dettmers et al. [7]. No retraining or calibration is involved.
+Quantization here is weight quantization through the bitsandbytes library: 8-bit integer weights following Dettmers et al. [5] and 4-bit NormalFloat (NF4) weights following Dettmers et al. [6]. No retraining or calibration is involved.
 
 ### A.4 The claim and its history
 
@@ -51,7 +51,7 @@ The claim is stated at the top of this report. The version approved at Milestone
 
 ### A.5 The verdict rule, fixed in advance
 
-1. At the primary budget C0 (the full training run of `pythia-70m`, about 3.4 × 10^19 FLOPs), one checkpoint per model is chosen so that N × D is as close as possible to C0.
+1. At the primary budget C0 (the full training run of `pythia-70m`, about 3.4 × 10^19^ FLOPs), one checkpoint per model is chosen so that N × D is as close as possible to C0.
 2. Model A is the one with the lowest mean 16-bit loss. Model B is the next larger model.
 3. For each article, d = (4-bit loss of A) − (4-bit loss of B).
 4. The claim holds if the 95% paired t interval for the mean of d lies entirely above zero, fails if entirely below, and is not supported if it contains zero.
@@ -67,7 +67,7 @@ The claim is stated at the top of this report. The version approved at Milestone
 
 N is the non-embedding parameter count, since embedding lookups contribute almost nothing to training compute.
 
-[[FIGURE 5: design schematic. Non-embedding parameters against training tokens on log axes, with the three constant-compute lines and the checkpoint used for each model.]]
+![**Figure 1.** Design. Non-embedding parameters N against training tokens seen D, on log axes. Each line holds training compute C = 6ND fixed at one budget (C0, C0/4, C0/16); each point is the checkpoint used for one model, labeled at C0.](assets/design.png)
 
 ---
 
@@ -79,7 +79,7 @@ The baseline is the 16-bit (float16) evaluation of the same compute-matched chec
 
 ### B.2 The data
 
-The evaluation text is BBC News from June 2025 [4], published about four and a half years after the Pile was assembled, so none of it can have been seen in training. The data were inspected before the protocol was frozen (`experiments/prelim_data_inspection.ipynb`), using the text alone and computing no model loss.
+The evaluation text is BBC News from June 2025 [7], published about four and a half years after the Pile was assembled, so none of it can have been seen in training. The data were inspected before the protocol was frozen (`experiments/prelim_data_inspection.ipynb`), using the text alone and computing no model loss.
 
 | Step | Articles |
 |---|---|
@@ -179,11 +179,11 @@ At C0, model A is `pythia-410m` and model B is `pythia-1b`.
 | Minimum, median, maximum | −0.4088, −0.1971, −0.0517 |
 | Articles with d > 0 | 0 of 1,000 |
 
-[[FIGURE 1: mean loss against model size at 16-bit, 8-bit and 4-bit, primary budget.]]
+![**Figure 2.** Mean loss over the 1,000 articles against non-embedding parameters N at 16-bit, 8-bit and 4-bit. Left panel: primary budget C0. Middle and right panels: budgets C0/4 and C0/16 (exploratory). The three precisions nearly coincide except for the smallest models.](assets/loss_vs_size.png)
 
-[[FIGURE 4: histogram of the 1,000 per-article differences d at the primary budget, with zero marked.]]
+![**Figure 3.** The 1,000 per-article differences d = (4-bit loss of pythia-410m) − (4-bit loss of pythia-1b) at the primary budget. Solid line: d = 0. Dashed line: mean of d. No article lies above zero.](assets/d_histogram.png)
 
-[[FIGURE 2: quantization penalty (4-bit minus 16-bit loss) against log N along the compute-matched line.]]
+![**Figure 4.** Quantization penalty (loss at 8-bit or 4-bit minus the 16-bit loss of the same checkpoint) against log10 N along each compute-matched line. Left panel: primary budget C0. Middle and right panels: C0/4 and C0/16 (exploratory).](assets/penalty_vs_logN.png)
 
 ### D.5 Exploratory results
 
@@ -237,9 +237,9 @@ In every case the best model at 16-bit remains better than the next larger model
 | pythia-410m | 0.99 GB | 0.71 GB | 0.60 GB |
 | pythia-1b | 2.13 GB | 1.38 GB | 1.05 GB |
 
-At the 2 GB and 4 GB limits named in the protocol, the lowest-loss configuration is `pythia-410m` at 16-bit whether or not quantization is allowed. Figure 3 shows the whole range. Below 1 GB the picture differs: `pythia-410m` at 8-bit (0.71 GB, loss 3.153) and at 4-bit (0.60 GB, loss 3.181) both have lower loss than the best 16-bit model that fits in the same memory, `pythia-160m` (0.54 GB, loss 3.240). These memory bands were not specified in advance.
+At the 2 GB and 4 GB limits named in the protocol, the lowest-loss configuration is `pythia-410m` at 16-bit whether or not quantization is allowed. Figure 5 shows the whole range. Below 1 GB the picture differs: `pythia-410m` at 8-bit (0.71 GB, loss 3.153) and at 4-bit (0.60 GB, loss 3.181) both have lower loss than the best 16-bit model that fits in the same memory, `pythia-160m` (0.54 GB, loss 3.240). These memory bands were not specified in advance.
 
-[[FIGURE 3: peak inference memory against loss for all primary-budget configurations.]]
+![**Figure 5.** Mean loss against peak GPU memory during evaluation (log scale), for every configuration. Marker shape gives the precision; labels name the model at its 16-bit point. Left panel: primary budget C0. Middle and right panels: C0/4 and C0/16 (exploratory).](assets/memory_vs_loss.png)
 
 Two analyses listed in the protocol were not performed for lack of time: the fitted optimum (a parabola in log N) and run-to-run variance using the PolyPythias seeds.
 
@@ -287,19 +287,19 @@ A further observation concerns method. Fixing the claim, the sample and the verd
 
 ## References
 
-[1] J. Hoffmann et al., "Training compute-optimal large language models," in *Proc. 36th Conf. Neural Inf. Process. Syst.*, New Orleans, LA, USA, Nov. 28–Dec. 9, 2022, pp. 30016–30030.
+[1] S. Biderman et al., "Pythia: A suite for analyzing large language models across training and scaling," 2023, *arXiv:2304.01373*.
 
-[2] T. Kumar et al., "Scaling laws for precision," 2024, *arXiv:2411.04330v2*.
+[2] L. Gao et al., "The Pile: An 800GB dataset of diverse text for language modeling," 2020, *arXiv:2101.00027*.
 
-[3] S. Biderman et al., "Pythia: A suite for analyzing large language models across training and scaling," 2023, *arXiv:2304.01373*.
+[3] J. Hoffmann et al., "Training compute-optimal large language models," in *Proc. 36th Conf. Neural Inf. Process. Syst.*, New Orleans, LA, USA, Nov. 28–Dec. 9, 2022, pp. 30016–30030.
 
-[4] Y. Li, F. Guerin, and C. Lin, "LatestEval: Addressing data contamination in language model evaluation through dynamic and time-sensitive test construction," in *Proc. AAAI Conf. Artif. Intell.*, vol. 38, no. 17, 2024, pp. 18600–18607.
+[4] T. Kumar et al., "Scaling laws for precision," 2024, *arXiv:2411.04330v2*.
 
-[5] L. Gao et al., "The Pile: An 800GB dataset of diverse text for language modeling," 2020, *arXiv:2101.00027*.
+[5] T. Dettmers, M. Lewis, Y. Belkada, and L. Zettlemoyer, "LLM.int8(): 8-bit matrix multiplication for transformers at scale," 2022, *arXiv:2208.07339*.
 
-[6] T. Dettmers, M. Lewis, Y. Belkada, and L. Zettlemoyer, "LLM.int8(): 8-bit matrix multiplication for transformers at scale," 2022, *arXiv:2208.07339*.
+[6] T. Dettmers, A. Pagnoni, A. Holtzman, and L. Zettlemoyer, "QLoRA: Efficient finetuning of quantized LLMs," 2023, *arXiv:2305.14314*.
 
-[7] T. Dettmers, A. Pagnoni, A. Holtzman, and L. Zettlemoyer, "QLoRA: Efficient finetuning of quantized LLMs," 2023, *arXiv:2305.14314*.
+[7] Y. Li, F. Guerin, and C. Lin, "LatestEval: Addressing data contamination in language model evaluation through dynamic and time-sensitive test construction," in *Proc. AAAI Conf. Artif. Intell.*, vol. 38, no. 17, 2024, pp. 18600–18607.
 
 ## Appendix: record of the protocol
 
@@ -312,4 +312,50 @@ A further observation concerns method. Fixing the claim, the sample and the verd
 
 ### Mean loss for all 45 configurations
 
-[[INSERT TABLE: section a of report/assets/results_summary.md, unchanged.]]
+| Budget | Model | Step | Precision | Mean loss | Perplexity | Penalty vs 16-bit | Peak inference memory (GB) |
+|---|---|---|---|---|---|---|---|
+| C0 | 70m | 143000 | 16-bit | 3.7091 | 40.82 |  | 0.37 |
+| C0 | 70m | 143000 | 8-bit | 3.7173 | 41.15 | +0.0082 | 0.35 |
+| C0 | 70m | 143000 | 4-bit | 3.9128 | 50.04 | +0.2037 | 0.35 |
+| C0 | 160m | 32000 | 16-bit | 3.2401 | 25.54 |  | 0.54 |
+| C0 | 160m | 32000 | 8-bit | 3.2424 | 25.59 | +0.0023 | 0.46 |
+| C0 | 160m | 32000 | 4-bit | 3.2942 | 26.96 | +0.0542 | 0.43 |
+| C0 | 410m | 9000 | 16-bit | 3.1525 | 23.39 |  | 0.99 |
+| C0 | 410m | 9000 | 8-bit | 3.1533 | 23.41 | +0.0008 | 0.71 |
+| C0 | 410m | 9000 | 4-bit | 3.1811 | 24.07 | +0.0287 | 0.60 |
+| C0 | 1b | 3000 | 16-bit | 3.3685 | 29.04 |  | 2.13 |
+| C0 | 1b | 3000 | 8-bit | 3.3690 | 29.05 | +0.0005 | 1.38 |
+| C0 | 1b | 3000 | 4-bit | 3.3780 | 29.31 | +0.0095 | 1.05 |
+| C0 | 2.8b | 1000 | 16-bit | 4.4596 | 86.46 |  | 5.48 |
+| C0 | 2.8b | 1000 | 8-bit | 4.4597 | 86.46 | +0.0001 | 3.14 |
+| C0 | 2.8b | 1000 | 4-bit | 4.4664 | 87.04 | +0.0068 | 2.13 |
+| C0/4 | 70m | 36000 | 16-bit | 3.6665 | 39.12 |  | 0.37 |
+| C0/4 | 70m | 36000 | 8-bit | 3.6696 | 39.24 | +0.0031 | 0.35 |
+| C0/4 | 70m | 36000 | 4-bit | 3.7508 | 42.55 | +0.0842 | 0.35 |
+| C0/4 | 160m | 8000 | 16-bit | 3.4015 | 30.01 |  | 0.54 |
+| C0/4 | 160m | 8000 | 8-bit | 3.4030 | 30.06 | +0.0015 | 0.46 |
+| C0/4 | 160m | 8000 | 4-bit | 3.4382 | 31.13 | +0.0367 | 0.43 |
+| C0/4 | 410m | 2000 | 16-bit | 3.8014 | 44.76 |  | 0.99 |
+| C0/4 | 410m | 2000 | 8-bit | 3.8020 | 44.79 | +0.0006 | 0.71 |
+| C0/4 | 410m | 2000 | 4-bit | 3.8150 | 45.38 | +0.0136 | 0.60 |
+| C0/4 | 1b | 1000 | 16-bit | 4.3812 | 79.93 |  | 2.13 |
+| C0/4 | 1b | 1000 | 8-bit | 4.3816 | 79.96 | +0.0004 | 1.38 |
+| C0/4 | 1b | 1000 | 4-bit | 4.3863 | 80.34 | +0.0052 | 1.05 |
+| C0/4 | 2.8b | 256 | 16-bit | 6.4836 | 654.29 |  | 5.48 |
+| C0/4 | 2.8b | 256 | 8-bit | 6.4838 | 654.43 | +0.0002 | 3.14 |
+| C0/4 | 2.8b | 256 | 4-bit | 6.4867 | 656.35 | +0.0031 | 2.13 |
+| C0/16 | 70m | 9000 | 16-bit | 3.7646 | 43.15 |  | 0.37 |
+| C0/16 | 70m | 9000 | 8-bit | 3.7663 | 43.22 | +0.0017 | 0.35 |
+| C0/16 | 70m | 9000 | 4-bit | 3.8197 | 45.59 | +0.0551 | 0.35 |
+| C0/16 | 160m | 2000 | 16-bit | 3.9135 | 50.08 |  | 0.54 |
+| C0/16 | 160m | 2000 | 8-bit | 3.9139 | 50.09 | +0.0003 | 0.46 |
+| C0/16 | 160m | 2000 | 4-bit | 3.9312 | 50.97 | +0.0177 | 0.43 |
+| C0/16 | 410m | 512 | 16-bit | 5.7842 | 325.12 |  | 0.99 |
+| C0/16 | 410m | 512 | 8-bit | 5.7842 | 325.12 | +0.0000 | 0.71 |
+| C0/16 | 410m | 512 | 4-bit | 5.7923 | 327.77 | +0.0081 | 0.60 |
+| C0/16 | 1b | 256 | 16-bit | 6.2859 | 536.93 |  | 2.13 |
+| C0/16 | 1b | 256 | 8-bit | 6.2860 | 537.03 | +0.0002 | 1.38 |
+| C0/16 | 1b | 256 | 4-bit | 6.2976 | 543.25 | +0.0117 | 1.05 |
+| C0/16 | 2.8b | 64 | 16-bit | 8.0914 | 3266.41 |  | 5.48 |
+| C0/16 | 2.8b | 64 | 8-bit | 8.0916 | 3267.05 | +0.0002 | 3.14 |
+| C0/16 | 2.8b | 64 | 4-bit | 8.0993 | 3292.16 | +0.0079 | 2.13 |
