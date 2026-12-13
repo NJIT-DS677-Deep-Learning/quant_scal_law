@@ -32,7 +32,8 @@ def write(results, budget, fp16_means, int4_means=None, override=None):
         for m, mu in means.items():
             losses = mu + rng.normal(0, 0.3, 1000)
             data = {"model": m, "step": steps[m], "precision": precision, "platform": "wulver", "gpu": GPU,
-                    "sample_sha256": "x", "n_docs": 1000, "batch_size": 1, "smoke": False,
+                    "sample_sha256": "x", "n_docs": 1000, "batch_size": 1, "smoke": False, "git_commit": "c",
+                    "weights": {"layout": "single", "files": {"model.safetensors": f"{m}-{precision}"}},
                     "losses": losses.tolist(), "mean_loss": float(losses.mean())}
             data.update((override or {}).get(f"{m} {precision}", {}))
             analysis.result_path(results, m, steps[m], precision).write_text(json.dumps(data))
@@ -127,6 +128,12 @@ class TestRefusals(unittest.TestCase):
 
     def test_wrong_n_docs(self):
         self.refused("pythia-70m fp16", {"n_docs": 999}, "1000 documents")
+
+    def test_missing_weight_record(self):
+        self.refused("pythia-410m fp16", {"weights": {}}, "weight files")
+
+    def test_different_git_commit(self):
+        self.refused("pythia-1b int4", {"git_commit": "other"}, "git_commit")
 
     def test_wrong_batch_size(self):
         self.refused("pythia-2.8b fp16", {"batch_size": 4}, "batch_size")
