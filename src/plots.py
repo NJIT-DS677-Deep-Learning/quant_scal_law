@@ -39,7 +39,11 @@ LABEL = {"fp16": "16-bit", "int8": "8-bit", "int4": "4-bit"}
 # legend, and plotted_values.csv is the table view).
 COLOR = {"fp16": "#257de0", "int8": "#f47230", "int4": "#00b894"}
 MARKER = {"fp16": "o", "int8": "s", "int4": "^"}
+SIZE = {"fp16": 5, "int8": 8, "int4": 11}
+LINE = {"fp16": 1.5, "int8": 2, "int4": 2.5}
+ZORDER = {"fp16": 3, "int8": 2, "int4": 1}
 TEXT, GRID = "#191919", "#e6e6e6"
+DPI = 300   # print resolution
 
 
 def load(results):
@@ -112,12 +116,14 @@ def plot_loss_vs_size(table, path):
             pts = [(r["N"], r["mean_loss"]) for r in table if r["budget"] == b and r["precision"] == p]
             if pts:
                 x, y = zip(*pts)
-                ax.plot(x, y, color=COLOR[p], marker=MARKER[p], markersize=8, linewidth=2, label=LABEL[p])
+                # nested marker sizes, 16-bit drawn on top: the three lines nearly coincide
+                ax.plot(x, y, color=COLOR[p], marker=MARKER[p], markersize=SIZE[p], linewidth=LINE[p],
+                        label=LABEL[p], zorder=ZORDER[p])
         ax.set_xscale("log")
         ax.set_xlabel("non-embedding parameters N", color=TEXT)
         _style(ax, f"budget {b}")
     _legend(fig, axes)
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=DPI)
     plt.close(fig)
 
 
@@ -134,7 +140,7 @@ def plot_penalty(table, path):
         ax.set_xlabel("log10 N", color=TEXT)
         _style(ax, f"budget {b}")
     _legend(fig, axes)
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=DPI)
     plt.close(fig)
 
 
@@ -151,7 +157,8 @@ def plot_memory(table, path):
                 if p == "fp16":
                     for xi, yi, n in zip(x, y, names):
                         ax.annotate(n.replace("pythia-", ""), (xi, yi), textcoords="offset points",
-                                    xytext=(6, 4), fontsize=8, color="#666666")
+                                    xytext=(0, 9), ha="center", va="bottom", fontsize=8, color="#666666", zorder=5,
+                                    bbox=dict(boxstyle="square,pad=0.1", facecolor="white", edgecolor="none"))
         ax.set_xscale("log")
         ax.xaxis.set_major_locator(LogLocator(subs=(1, 2, 5)))
         ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
@@ -159,7 +166,7 @@ def plot_memory(table, path):
         ax.set_xlabel("peak inference memory (GB, log scale)", color=TEXT)
         _style(ax, f"budget {b}")
     _legend(fig, axes)
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=DPI)
     plt.close(fig)
 
 
