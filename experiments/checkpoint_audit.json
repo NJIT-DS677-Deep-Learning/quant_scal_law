@@ -1,0 +1,308 @@
+{
+ "checkpoints": [
+  {
+   "budget": "C0",
+   "model": "pythia-70m",
+   "step": 143000,
+   "commit": "de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852",
+   "layout": "single",
+   "files": {
+    "model.safetensors": "737de0ce1e32a9559925b452921cdea0b12d3932133b6b0b70b61a351b9f6272"
+   },
+   "eval_v1_files": {
+    "model.safetensors": "737de0ce1e32a9559925b452921cdea0b12d3932133b6b0b70b61a351b9f6272"
+   },
+   "main_files": {
+    "model.safetensors": "ebfa4e2f18696ebd83716a0d39fe2c025f2ff8483f72a83ca59c475692fc9d15"
+   },
+   "same_as_main": false,
+   "eval_v1_same_as_main": false,
+   "unchanged_from_eval_v1": true,
+   "distinct_from_other_steps": true
+  },
+  {
+   "budget": "C0",
+   "model": "pythia-160m",
+   "step": 32000,
+   "commit": "dfead30ed6021412baa93aac4dbb31f1ee82033d",
+   "layout": "single",
+   "files": {
+    "model.safetensors": "837a7b56674b9563583343fb532f92704cc394da5970b19f8ac1a443aaeb6f0a"
+   },
+   "eval_v1_files": {
+    "model.safetensors": "837a7b56674b9563583343fb532f92704cc394da5970b19f8ac1a443aaeb6f0a"
+   },
+   "main_files": {
+    "model.safetensors": "29d2e457a664e41c12c735f20a36dc0956a665f614a54ce5db21a32e75965270"
+   },
+   "same_as_main": false,
+   "eval_v1_same_as_main": false,
+   "unchanged_from_eval_v1": true,
+   "distinct_from_other_steps": true
+  },
+  {
+   "budget": "C0",
+   "model": "pythia-410m",
+   "step": 9000,
+   "commit": "92e53dc416dd634bbbb3e54f21c44061a359793e",
+   "layout": "single",
+   "files": {
+    "model.safetensors": "46591fa89d9eecc1a13e2bd3e960e3bc621f1a5018e02bac06cc237a0014181a"
+   },
+   "eval_v1_files": {
+    "model.safetensors": "46591fa89d9eecc1a13e2bd3e960e3bc621f1a5018e02bac06cc237a0014181a"
+   },
+   "main_files": {
+    "model.safetensors": "3e09001631bb18ec8a6f4522f8e6ab26a53099e69228f9822adc91bfbe27511b"
+   },
+   "same_as_main": false,
+   "eval_v1_same_as_main": false,
+   "unchanged_from_eval_v1": true,
+   "distinct_from_other_steps": true
+  },
+  {
+   "budget": "C0",
+   "model": "pythia-1b",
+   "step": 3000,
+   "commit": "6ca902de278cc4802f4cc3023f3ea2bcbc70a867",
+   "layout": "single",
+   "files": {
+    "model.safetensors": "dbf771dd3b249b2fdb40c3981351291fdd030db0701480d2b72e13f326be2188"
+   },
+   "eval_v1_files": {
+    "model.safetensors": "dbf771dd3b249b2fdb40c3981351291fdd030db0701480d2b72e13f326be2188"
+   },
+   "main_files": {
+    "model.safetensors": "7e6dff44849e036a73296368e663bd9420009977f03a8d4d747b234264f37107"
+   },
+   "same_as_main": false,
+   "eval_v1_same_as_main": false,
+   "unchanged_from_eval_v1": true,
+   "distinct_from_other_steps": true
+  },
+  {
+   "budget": "C0",
+   "model": "pythia-2.8b",
+   "step": 1000,
+   "commit": "cc81f94ea2acd24862163f15126427b85b98caac",
+   "layout": "sharded",
+   "files": {
+    "model-00001-of-00002.safetensors": "f6a6c2f8f40825a56d414cb2d26b0c7c2b41c98259b74c779735b15a30d7138c",
+    "model-00002-of-00002.safetensors": "a17e4ecc75e66cd34ea41aae147ea3cbe7165788d1f84054ab83c023385c8669"
+   },
+   "eval_v1_files": {
+    "model.safetensors": "ab496f1c3fd79e3c749a9d5414136a2c8e4224f94eecb261970315cdb0f813fe"
+   },
+   "main_files": {
+    "model.safetensors": "ab496f1c3fd79e3c749a9d5414136a2c8e4224f94eecb261970315cdb0f813fe"
+   },
+   "same_as_main": false,
+   "eval_v1_same_as_main": true,
+   "unchanged_from_eval_v1": false,
+   "distinct_from_other_steps": true
+  },
+  {
+   "budget": "C0/4",
+   "model": "pythia-70m",
+   "step": 36000,
+   "commit": "6539118837f2417b455c2e0583977f2bb88904ca",
+   "layout": "single",
+   "files": {
+    "model.safetensors": "077b36c8a629af01fcaa3734984ab156449f09e43e71199e9525adcca96f0389"
+   },
+   "eval_v1_files": {
+    "model.safetensors": "077b36c8a629af01fcaa3734984ab156449f09e43e71199e9525adcca96f0389"
+   },
+   "main_files": {
+    "model.safetensors": "ebfa4e2f18696ebd83716a0d39fe2c025f2ff8483f72a83ca59c475692fc9d15"
+   },
+   "same_as_main": false,
+   "eval_v1_same_as_main": false,
+   "unchanged_from_eval_v1": true,
+   "distinct_from_other_steps": true
+  },
+  {
+   "budget": "C0/4",
+   "model": "pythia-160m",
+   "step": 8000,
+   "commit": "efd022a43b3330576e60ae82bf5d71619f404997",
+   "layout": "single",
+   "files": {
+    "model.safetensors": "e4cafcb5b8253abc15de490693dc592b7b7e195c015c5e3c3522d7ad40fbff40"
+   },
+   "eval_v1_files": {
+    "model.safetensors": "e4cafcb5b8253abc15de490693dc592b7b7e195c015c5e3c3522d7ad40fbff40"
+   },
+   "main_files": {
+    "model.safetensors": "29d2e457a664e41c12c735f20a36dc0956a665f614a54ce5db21a32e75965270"
+   },
+   "same_as_main": false,
+   "eval_v1_same_as_main": false,
+   "unchanged_from_eval_v1": true,
+   "distinct_from_other_steps": true
+  },
+  {
+   "budget": "C0/4",
+   "model": "pythia-410m",
+   "step": 2000,
+   "commit": "e7a3d8e06fe8cc3b169828c61bb8bc2bea4d705c",
+   "layout": "single",
+   "files": {
+    "model.safetensors": "be6bd059dc6baa25977b0cf724a040cf3d60c9c6c444323a6726693573806c12"
+   },
+   "eval_v1_files": {
+    "model.safetensors": "be6bd059dc6baa25977b0cf724a040cf3d60c9c6c444323a6726693573806c12"
+   },
+   "main_files": {
+    "model.safetensors": "3e09001631bb18ec8a6f4522f8e6ab26a53099e69228f9822adc91bfbe27511b"
+   },
+   "same_as_main": false,
+   "eval_v1_same_as_main": false,
+   "unchanged_from_eval_v1": true,
+   "distinct_from_other_steps": true
+  },
+  {
+   "budget": "C0/4",
+   "model": "pythia-1b",
+   "step": 1000,
+   "commit": "f725b7d1f691917d835b064b18941c669b1670d4",
+   "layout": "single",
+   "files": {
+    "model.safetensors": "4a2635eb35ef33d26e97886c0efdfc70222d08abee18a05a61c2229f111024dd"
+   },
+   "eval_v1_files": {
+    "model.safetensors": "4a2635eb35ef33d26e97886c0efdfc70222d08abee18a05a61c2229f111024dd"
+   },
+   "main_files": {
+    "model.safetensors": "7e6dff44849e036a73296368e663bd9420009977f03a8d4d747b234264f37107"
+   },
+   "same_as_main": false,
+   "eval_v1_same_as_main": false,
+   "unchanged_from_eval_v1": true,
+   "distinct_from_other_steps": true
+  },
+  {
+   "budget": "C0/4",
+   "model": "pythia-2.8b",
+   "step": 256,
+   "commit": "7769e9290933d1a0e850fafdf6b19438127a49c5",
+   "layout": "sharded",
+   "files": {
+    "model-00001-of-00002.safetensors": "63ea92057835d7ce8512f451d7090898f49cd8c685c71150be2456b08c0831d9",
+    "model-00002-of-00002.safetensors": "c15ffce38b084f033c006cd895d301abd61d8e4ca771e20e634a0ddf32703a2d"
+   },
+   "eval_v1_files": {
+    "model.safetensors": "ab496f1c3fd79e3c749a9d5414136a2c8e4224f94eecb261970315cdb0f813fe"
+   },
+   "main_files": {
+    "model.safetensors": "ab496f1c3fd79e3c749a9d5414136a2c8e4224f94eecb261970315cdb0f813fe"
+   },
+   "same_as_main": false,
+   "eval_v1_same_as_main": true,
+   "unchanged_from_eval_v1": false,
+   "distinct_from_other_steps": true
+  },
+  {
+   "budget": "C0/16",
+   "model": "pythia-70m",
+   "step": 9000,
+   "commit": "41eaeb7260435c8fac8599a49cc0274b80352f63",
+   "layout": "single",
+   "files": {
+    "model.safetensors": "5ad57515ff59e713664f0c93526bd4054b98a13c28c87954f3f2ebfcc845ff75"
+   },
+   "eval_v1_files": {
+    "model.safetensors": "5ad57515ff59e713664f0c93526bd4054b98a13c28c87954f3f2ebfcc845ff75"
+   },
+   "main_files": {
+    "model.safetensors": "ebfa4e2f18696ebd83716a0d39fe2c025f2ff8483f72a83ca59c475692fc9d15"
+   },
+   "same_as_main": false,
+   "eval_v1_same_as_main": false,
+   "unchanged_from_eval_v1": true,
+   "distinct_from_other_steps": true
+  },
+  {
+   "budget": "C0/16",
+   "model": "pythia-160m",
+   "step": 2000,
+   "commit": "a4817f95aaebbfddd0763a6a027f5be6bd2c9246",
+   "layout": "single",
+   "files": {
+    "model.safetensors": "480015741efece1ba8b1463a997e4cc774c7266881f0eb9cde1cbd11b0d5cb07"
+   },
+   "eval_v1_files": {
+    "model.safetensors": "480015741efece1ba8b1463a997e4cc774c7266881f0eb9cde1cbd11b0d5cb07"
+   },
+   "main_files": {
+    "model.safetensors": "29d2e457a664e41c12c735f20a36dc0956a665f614a54ce5db21a32e75965270"
+   },
+   "same_as_main": false,
+   "eval_v1_same_as_main": false,
+   "unchanged_from_eval_v1": true,
+   "distinct_from_other_steps": true
+  },
+  {
+   "budget": "C0/16",
+   "model": "pythia-410m",
+   "step": 512,
+   "commit": "c34decdeaf02e4b2afd98c6bfd9ab2b094964c27",
+   "layout": "single",
+   "files": {
+    "model.safetensors": "85ec96c39ebdd7b611fdaf3ba40ee07f6643ebea4ee576af1db42c06fa09ee68"
+   },
+   "eval_v1_files": {
+    "model.safetensors": "85ec96c39ebdd7b611fdaf3ba40ee07f6643ebea4ee576af1db42c06fa09ee68"
+   },
+   "main_files": {
+    "model.safetensors": "3e09001631bb18ec8a6f4522f8e6ab26a53099e69228f9822adc91bfbe27511b"
+   },
+   "same_as_main": false,
+   "eval_v1_same_as_main": false,
+   "unchanged_from_eval_v1": true,
+   "distinct_from_other_steps": true
+  },
+  {
+   "budget": "C0/16",
+   "model": "pythia-1b",
+   "step": 256,
+   "commit": "249270db5ae35b5a731beb20726c72a8051a5b5a",
+   "layout": "single",
+   "files": {
+    "model.safetensors": "2dd6d1b189553d26e61ca5e4e1b35272372af43bf6107d8d11973324758bc923"
+   },
+   "eval_v1_files": {
+    "model.safetensors": "2dd6d1b189553d26e61ca5e4e1b35272372af43bf6107d8d11973324758bc923"
+   },
+   "main_files": {
+    "model.safetensors": "7e6dff44849e036a73296368e663bd9420009977f03a8d4d747b234264f37107"
+   },
+   "same_as_main": false,
+   "eval_v1_same_as_main": false,
+   "unchanged_from_eval_v1": true,
+   "distinct_from_other_steps": true
+  },
+  {
+   "budget": "C0/16",
+   "model": "pythia-2.8b",
+   "step": 64,
+   "commit": "798463c14509166ba2833780da614276167ff2fc",
+   "layout": "sharded",
+   "files": {
+    "model-00001-of-00002.safetensors": "449332f9aecc6c5e6074bc1ba8c031407fa6c3061977eb1c781c6b037aa03d8f",
+    "model-00002-of-00002.safetensors": "85cfa05ba809c2c8eb4cdeafd95be3c1097c3f0cd3d5dfe687b0ae6a212df2a4"
+   },
+   "eval_v1_files": {
+    "model.safetensors": "ab496f1c3fd79e3c749a9d5414136a2c8e4224f94eecb261970315cdb0f813fe"
+   },
+   "main_files": {
+    "model.safetensors": "ab496f1c3fd79e3c749a9d5414136a2c8e4224f94eecb261970315cdb0f813fe"
+   },
+   "same_as_main": false,
+   "eval_v1_same_as_main": true,
+   "unchanged_from_eval_v1": false,
+   "distinct_from_other_steps": true
+  }
+ ],
+ "failures": []
+}
