@@ -1,0 +1,28 @@
+[
+  {
+    "budget": "C0",
+    "fp16_mean_loss": {
+      "pythia-70m": 3.70913555765152,
+      "pythia-160m": 3.2400517218112945,
+      "pythia-410m": 3.1524578330516815,
+      "pythia-1b": 3.368517435789108,
+      "pythia-2.8b": 4.4596374158859255
+    },
+    "A": "pythia-410m",
+    "B": "pythia-1b",
+    "platform": "wulver",
+    "gpu": "NVIDIA A100-PCIE-40GB MIG 2g.10gb",
+    "sample_sha256": "9b69808a2168dfddaf87c06913e5e2dd1dadebd73baed471d07a0acfac1747a7",
+    "int4_mean_loss": {
+      "pythia-410m": 3.181108424901962,
+      "pythia-1b": 3.3780414974689483
+    },
+    "n": 1000,
+    "mean_d": -0.19693307256698608,
+    "ci95": [
+      -0.2001180011566427,
+      -0.19374814397732948
+    ],
+    "verdict": "Claim fails"
+  }
+]
