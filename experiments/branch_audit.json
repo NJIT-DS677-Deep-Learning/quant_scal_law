@@ -1,0 +1,255 @@
+{
+ "models": {
+  "pythia-70m": {
+   "branches": 155,
+   "main_files": {
+    "model.safetensors": "ebfa4e2f18696ebd83716a0d39fe2c025f2ff8483f72a83ca59c475692fc9d15"
+   },
+   "branches_with_main_weights": 0,
+   "which": [],
+   "checkpoints": [
+    {
+     "step": 143000,
+     "files": {
+      "model.safetensors": "737de0ce1e32a9559925b452921cdea0b12d3932133b6b0b70b61a351b9f6272"
+     },
+     "also_in": [],
+     "unique": true
+    },
+    {
+     "step": 36000,
+     "files": {
+      "model.safetensors": "077b36c8a629af01fcaa3734984ab156449f09e43e71199e9525adcca96f0389"
+     },
+     "also_in": [],
+     "unique": true
+    },
+    {
+     "step": 9000,
+     "files": {
+      "model.safetensors": "5ad57515ff59e713664f0c93526bd4054b98a13c28c87954f3f2ebfcc845ff75"
+     },
+     "also_in": [],
+     "unique": true
+    }
+   ]
+  },
+  "pythia-160m": {
+   "branches": 155,
+   "main_files": {
+    "model.safetensors": "29d2e457a664e41c12c735f20a36dc0956a665f614a54ce5db21a32e75965270"
+   },
+   "branches_with_main_weights": 0,
+   "which": [],
+   "checkpoints": [
+    {
+     "step": 32000,
+     "files": {
+      "model.safetensors": "837a7b56674b9563583343fb532f92704cc394da5970b19f8ac1a443aaeb6f0a"
+     },
+     "also_in": [],
+     "unique": true
+    },
+    {
+     "step": 8000,
+     "files": {
+      "model.safetensors": "e4cafcb5b8253abc15de490693dc592b7b7e195c015c5e3c3522d7ad40fbff40"
+     },
+     "also_in": [],
+     "unique": true
+    },
+    {
+     "step": 2000,
+     "files": {
+      "model.safetensors": "480015741efece1ba8b1463a997e4cc774c7266881f0eb9cde1cbd11b0d5cb07"
+     },
+     "also_in": [],
+     "unique": true
+    }
+   ]
+  },
+  "pythia-410m": {
+   "branches": 155,
+   "main_files": {
+    "model.safetensors": "3e09001631bb18ec8a6f4522f8e6ab26a53099e69228f9822adc91bfbe27511b"
+   },
+   "branches_with_main_weights": 0,
+   "which": [],
+   "checkpoints": [
+    {
+     "step": 9000,
+     "files": {
+      "model.safetensors": "46591fa89d9eecc1a13e2bd3e960e3bc621f1a5018e02bac06cc237a0014181a"
+     },
+     "also_in": [],
+     "unique": true
+    },
+    {
+     "step": 2000,
+     "files": {
+      "model.safetensors": "be6bd059dc6baa25977b0cf724a040cf3d60c9c6c444323a6726693573806c12"
+     },
+     "also_in": [],
+     "unique": true
+    },
+    {
+     "step": 512,
+     "files": {
+      "model.safetensors": "85ec96c39ebdd7b611fdaf3ba40ee07f6643ebea4ee576af1db42c06fa09ee68"
+     },
+     "also_in": [],
+     "unique": true
+    }
+   ]
+  },
+  "pythia-1b": {
+   "branches": 155,
+   "main_files": {
+    "model.safetensors": "7e6dff44849e036a73296368e663bd9420009977f03a8d4d747b234264f37107"
+   },
+   "branches_with_main_weights": 0,
+   "which": [],
+   "checkpoints": [
+    {
+     "step": 3000,
+     "files": {
+      "model.safetensors": "dbf771dd3b249b2fdb40c3981351291fdd030db0701480d2b72e13f326be2188"
+     },
+     "also_in": [],
+     "unique": true
+    },
+    {
+     "step": 1000,
+     "files": {
+      "model.safetensors": "4a2635eb35ef33d26e97886c0efdfc70222d08abee18a05a61c2229f111024dd"
+     },
+     "also_in": [],
+     "unique": true
+    },
+    {
+     "step": 256,
+     "files": {
+      "model.safetensors": "2dd6d1b189553d26e61ca5e4e1b35272372af43bf6107d8d11973324758bc923"
+     },
+     "also_in": [],
+     "unique": true
+    }
+   ]
+  },
+  "pythia-2.8b": {
+   "branches": 155,
+   "main_files": {
+    "model.safetensors": "ab496f1c3fd79e3c749a9d5414136a2c8e4224f94eecb261970315cdb0f813fe"
+   },
+   "branches_with_main_weights": 76,
+   "which": [
+    "step0",
+    "step1",
+    "step2",
+    "step4",
+    "step8",
+    "step16",
+    "step32",
+    "step64",
+    "step128",
+    "step256",
+    "step512",
+    "step1000",
+    "step2000",
+    "step3000",
+    "step4000",
+    "step5000",
+    "step6000",
+    "step7000",
+    "step8000",
+    "step9000",
+    "step10000",
+    "step11000",
+    "step12000",
+    "step13000",
+    "step14000",
+    "step15000",
+    "step16000",
+    "step17000",
+    "step18000",
+    "step19000",
+    "step20000",
+    "step21000",
+    "step22000",
+    "step23000",
+    "step24000",
+    "step25000",
+    "step26000",
+    "step27000",
+    "step28000",
+    "step29000",
+    "step30000",
+    "step31000",
+    "step32000",
+    "step33000",
+    "step34000",
+    "step35000",
+    "step36000",
+    "step37000",
+    "step38000",
+    "step39000",
+    "step40000",
+    "step41000",
+    "step42000",
+    "step43000",
+    "step44000",
+    "step45000",
+    "step46000",
+    "step47000",
+    "step48000",
+    "step49000",
+    "step50000",
+    "step51000",
+    "step52000",
+    "step53000",
+    "step55000",
+    "step60000",
+    "step65000",
+    "step70000",
+    "step80000",
+    "step90000",
+    "step100000",
+    "step103000",
+    "step110000",
+    "step120000",
+    "step130000",
+    "step140000"
+   ],
+   "checkpoints": [
+    {
+     "step": 1000,
+     "files": {
+      "model-00001-of-00002.safetensors": "f6a6c2f8f40825a56d414cb2d26b0c7c2b41c98259b74c779735b15a30d7138c",
+      "model-00002-of-00002.safetensors": "a17e4ecc75e66cd34ea41aae147ea3cbe7165788d1f84054ab83c023385c8669"
+     },
+     "also_in": [],
+     "unique": true
+    },
+    {
+     "step": 256,
+     "files": {
+      "model-00001-of-00002.safetensors": "63ea92057835d7ce8512f451d7090898f49cd8c685c71150be2456b08c0831d9",
+      "model-00002-of-00002.safetensors": "c15ffce38b084f033c006cd895d301abd61d8e4ca771e20e634a0ddf32703a2d"
+     },
+     "also_in": [],
+     "unique": true
+    },
+    {
+     "step": 64,
+     "files": {
+      "model-00001-of-00002.safetensors": "449332f9aecc6c5e6074bc1ba8c031407fa6c3061977eb1c781c6b037aa03d8f",
+      "model-00002-of-00002.safetensors": "85cfa05ba809c2c8eb4cdeafd95be3c1097c3f0cd3d5dfe687b0ae6a212df2a4"
+     },
+     "also_in": [],
+     "unique": true
+    }
+   ]
+  }
+ },
+ "failures": []
+}
