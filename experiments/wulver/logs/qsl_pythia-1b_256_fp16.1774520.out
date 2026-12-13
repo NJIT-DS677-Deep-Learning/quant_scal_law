@@ -1,0 +1,6 @@
+job 1774520 on n0802, 2026-12-12T19:32:42-05:00
+config: pythia-1b step256 fp16 
+code: b82835fa01ca2cbfce798b4db6d743b70fa48f50 (eval-v1)
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+refused: GPU is 'NVIDIA A100-PCIE-40GB MIG 1g.10gb'; evaluation runs on Wulver require 'MIG 2g.10gb'

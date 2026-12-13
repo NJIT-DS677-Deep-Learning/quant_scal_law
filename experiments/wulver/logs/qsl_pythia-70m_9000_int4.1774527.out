@@ -1,0 +1,9 @@
+job 1774527 on n0807, 2026-12-12T19:32:40-05:00
+config: pythia-70m step9000 int4 
+code: b82835fa01ca2cbfce798b4db6d743b70fa48f50 (eval-v1)
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights:   1%|▏         | 1/76 [00:00<00:10,  7.00it/s]Loading weights:   3%|▎         | 2/76 [00:00<00:10,  7.08it/s]Loading weights:  50%|█████     | 38/76 [00:00<00:00, 137.96it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 160.92it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 2208.69it/s]
+wrote /mmfs1/course/2026/fall/ds/677/ikoutis/no239/quant_scal_law/experiments/results/wulver/pythia-70m_step9000_int4.json: mean loss 3.8197 over 1000 documents
+finished 2026-12-12T19:33:23-05:00

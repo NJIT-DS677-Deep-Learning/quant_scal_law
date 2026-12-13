@@ -1,0 +1,9 @@
+job 1774545 on n0802, 2026-12-12T19:36:14-05:00
+config: pythia-160m step2000 int8 
+code: b82835fa01ca2cbfce798b4db6d743b70fa48f50 (eval-v1)
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:   1%|          | 1/148 [00:00<00:18,  8.11it/s]Loading weights:   1%|▏         | 2/148 [00:00<00:18,  7.82it/s]Loading weights:  26%|██▌       | 38/148 [00:00<00:00, 142.84it/s]Loading weights:  50%|█████     | 74/148 [00:00<00:00, 217.64it/s]Loading weights:  74%|███████▍  | 110/148 [00:00<00:00, 261.65it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 222.63it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1530.00it/s]
+wrote /mmfs1/course/2026/fall/ds/677/ikoutis/no239/quant_scal_law/experiments/results/wulver/pythia-160m_step2000_int8.json: mean loss 3.9139 over 1000 documents
+finished 2026-12-12T19:37:24-05:00
