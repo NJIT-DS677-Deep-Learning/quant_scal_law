@@ -8,8 +8,11 @@ With --smoke, only scratch text is evaluated and nothing is written: either one
 repeated sentence (default) or the first four 512-token chunks of the original prose
 in tests/fixtures/scratch_natural.txt. --batch-size is accepted only with --smoke, for
 diagnostics; evaluation runs always use batch 1. Without
---smoke, the run is refused unless the git tag eval-v1 exists, HEAD is that tag or a
-descendant of it, and tracked files are unmodified (PREREGISTRATION.md, section 9).
+--smoke, the run is refused unless the git tag eval-v2 exists, HEAD is that tag or a
+descendant of it, and tracked files are unmodified (PREREGISTRATION.md, section 9; eval-v2
+replaces eval-v1 after the checkpoint defect of README entry 5).
+Every run, smoke or not, loads the weight files chosen by src/weights.py and is refused if a
+non-final step would load weights identical to the final model's on main.
 Output: experiments/results/<platform>/<model>_step<N>_<precision>.json, where <platform>
 is wulver or colab, so that results from different platforms never share a folder.
 """
@@ -29,11 +32,12 @@ import torch
 import torch.nn.functional as F
 
 import data
+import weights
 from matching import MODELS
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "experiments" / "results"
-EVAL_TAG = "eval-v1"
+EVAL_TAG = "eval-v2"
 
 # On Wulver every evaluation run uses one GPU slice type (README, "Clarifications after
 # the freeze", entry 3). A job given another slice exits with EXIT_WRONG_SLICE before
@@ -41,6 +45,8 @@ EVAL_TAG = "eval-v1"
 WULVER_GPU = "MIG 2g.10gb"
 EXIT_WRONG_SLICE = 3
 EXIT_NONFINITE = 4
+EXIT_SAME_AS_MAIN = 5   # a non-final step would load the final model's weights (README entry 5)
+WEIGHTS_ROOT = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface")) / "qsl_weights"
 
 # One document per forward pass for every configuration. The fp16 kernels give slightly
 # different losses at different batch shapes; a fixed batch of 1 removes that effect and
@@ -58,7 +64,7 @@ def git(*args):
 
 
 def check_eval_tag():
-    """Refuse to evaluate on the dataset unless the code is at or after the eval-v1 tag."""
+    """Refuse to evaluate on the dataset unless the code is at or after the EVAL_TAG tag."""
     if git("rev-parse", "-q", "--verify", f"refs/tags/{EVAL_TAG}").returncode != 0:
         sys.exit(f"refused: git tag {EVAL_TAG} does not exist; use --smoke for development runs")
     if git("merge-base", "--is-ancestor", EVAL_TAG, "HEAD").returncode != 0:
@@ -67,10 +73,17 @@ def check_eval_tag():
         sys.exit("refused: tracked files have uncommitted changes")
 
 
-def load_model(model, step, precision):
-    """Load one Pythia checkpoint with the settings of PREREGISTRATION.md, section 2."""
+def load_model(plan, precision):
+    """Load one Pythia checkpoint with the settings of PREREGISTRATION.md, section 2.
+
+    The weight files are those chosen in plan (src/weights.py): a single file is loaded from
+    the Hub with revision=stepN as at eval-v1; split files from a folder that holds only them.
+    """
     from transformers import AutoModelForCausalLM, BitsAndBytesConfig
-    kw = dict(revision=f"step{step}", device_map={"": 0})
+    target = weights.fetch(plan, WEIGHTS_ROOT)
+    kw = dict(device_map={"": 0})
+    if plan["layout"] == "single":
+        kw["revision"] = plan["revision"]
     if precision == "fp16":
         kw["dtype"] = torch.float16
     elif precision == "int8":
@@ -79,7 +92,7 @@ def load_model(model, step, precision):
         kw["quantization_config"] = BitsAndBytesConfig(
             load_in_4bit=True, bnb_4bit_quant_type="nf4",
             bnb_4bit_use_double_quant=False, bnb_4bit_compute_dtype=torch.float16)
-    return AutoModelForCausalLM.from_pretrained(f"EleutherAI/{model}", **kw).eval()
+    return AutoModelForCausalLM.from_pretrained(target, **kw).eval()
 
 
 @torch.no_grad()
@@ -99,6 +112,14 @@ def gpu_refusal(platform_name, gpu_name, smoke):
     if smoke or platform_name != "wulver" or WULVER_GPU in gpu_name:
         return None
     return f"refused: GPU is '{gpu_name}'; evaluation runs on Wulver require '{WULVER_GPU}'"
+
+
+def weights_refusal(plan):
+    """Reason to refuse loading these weights, or None (applies to smoke runs too)."""
+    if plan["same_as_main"]:
+        return (f"refused: {plan['repo']} {plan['revision']} would load weights identical to main "
+                f"(the final model): {sorted(plan['files'])}")
+    return None
 
 
 def nonfinite_positions(losses):
@@ -151,6 +172,11 @@ def main():
     if refusal:
         print(refusal, flush=True)
         sys.exit(EXIT_WRONG_SLICE)
+    plan = weights.plan(args.model, args.step)
+    refusal = weights_refusal(plan)
+    if refusal:
+        print(refusal, flush=True)
+        sys.exit(EXIT_SAME_AS_MAIN)
 
     tok = data.tokenizer()
     if args.smoke and args.scratch == "repeated":
@@ -165,7 +191,7 @@ def main():
 
     start = time.time()
     torch.cuda.reset_peak_memory_stats()
-    model = load_model(args.model, args.step, args.precision)
+    model = load_model(plan, args.precision)
     load_seconds = time.time() - start
     load_peak = torch.cuda.max_memory_allocated()
 
@@ -189,6 +215,7 @@ def main():
         "load_seconds": round(load_seconds, 1), "eval_seconds": round(eval_seconds, 1),
         "peak_memory_gb": {"load": round(load_peak / 2**30, 3), "inference": round(infer_peak / 2**30, 3)},
         "mean_loss": float(losses.mean()),
+        "weights": {k: plan[k] for k in ["repo", "revision", "commit", "layout", "files", "main_commit"]},
     })
 
     if args.smoke:
