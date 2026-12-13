@@ -42,5 +42,21 @@ class TestNonFinite(unittest.TestCase):
         self.assertEqual(evaluate.nonfinite_positions(losses), [1, 3, 4])
 
 
+
+class TestWeightsRefusal(unittest.TestCase):
+    def test_refused_when_same_as_main(self):
+        plan = {"same_as_main": True, "repo": "EleutherAI/x", "revision": "step64", "files": {"model.safetensors": "M"}}
+        self.assertIn("identical to main", evaluate.weights_refusal(plan))
+
+    def test_allowed_otherwise(self):
+        self.assertIsNone(evaluate.weights_refusal({"same_as_main": False}))
+
+    def test_exit_codes_distinct(self):
+        self.assertEqual(len({evaluate.EXIT_WRONG_SLICE, evaluate.EXIT_NONFINITE, evaluate.EXIT_SAME_AS_MAIN}), 3)
+
+    def test_dataset_runs_require_eval_v2(self):
+        self.assertEqual(evaluate.EVAL_TAG, "eval-v2")
+
+
 if __name__ == "__main__":
     unittest.main()
