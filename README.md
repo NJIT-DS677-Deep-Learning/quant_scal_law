@@ -19,12 +19,12 @@ Course: DS 677 Deep Learning, Fall 2026, Research Track
 | Test protocol frozen | Done: `PREREGISTRATION.md`, git tag `prereg-frozen` |
 | Evaluation code | Done: `src/`, smoke-tested on scratch text on Colab and Wulver |
 | Checkpoint identity verification on LAMBADA | Done: `experiments/anchor/checkpoint_verification.csv` (entry 6 below) |
-| Runs on Wulver | First sweep at `eval-v1` completed and superseded (entry 5 below); re-run of all 45 configurations at `eval-v2` pending |
-| Runs on Colab (primary budget, exploratory) | Pending |
-| Plotting code and demo notebook | Done: `src/plots.py` (tested on made-up results only), `demo/demo.ipynb` (skeleton, results to be filled in) |
-| Analysis, report and video | Not started |
-
-No valid result on the evaluation dataset exists at this stage: the results of the `eval-v1` sweep are superseded.
+| Runs on Wulver | Done: all 45 configurations at commit `1c9ef2d` (entry 7 below), `experiments/results/wulver/`; the first sweep at `eval-v1` is superseded (entry 5) |
+| Runs on Colab (primary budget, exploratory) | Done: 10 configurations at commit `1c9ef2d`, `experiments/results/colab/` |
+| Verdict | Done: **Claim fails**, `experiments/results/wulver/verdict.json` (see Results) |
+| Results summary and figures | Done: `report/assets/` (made by `scripts/results_summary.py` and `src/plots.py`) |
+| Demo notebook | Done: `demo/demo.ipynb` |
+| Report and video | In progress |
 
 ## How the claim is tested
 
@@ -86,7 +86,8 @@ The frozen protocol states that deviations are recorded in its section 12. To ke
 
 - Final report (PDF): *to be added*
 - Video presentation: *to be added*
-- Demo notebook: [`demo/demo.ipynb`](demo/demo.ipynb) (runs on scratch text; places for the project results are marked)
+- Demo notebook: [`demo/demo.ipynb`](demo/demo.ipynb) (runs the method on scratch text and shows the project results)
+- Results summary: [`report/assets/results_summary.md`](report/assets/results_summary.md)
 
 ## Repository layout
 
@@ -264,7 +265,34 @@ The evaluation text comes from the Hugging Face dataset `RealTimeData/bbc_news_a
 
 ## Results
 
-**[TO BE REVISED]** No results yet. This section will report the verdict on the claim, the results table and the figures.
+**Verdict: Claim fails.** At the primary budget C0, `pythia-410m` (step 9000) has the lowest mean 16-bit loss and is model A; model B is `pythia-1b` (step 3000). At 4-bit, the mean of d = (loss of A) − (loss of B) over the 1,000 articles is −0.1969 nats per token, with a 95% paired t interval of [−0.2001, −0.1937]. The interval lies entirely below 0. A has the lower 4-bit loss on all 1,000 articles. 4-bit quantization did not move the best compute-matched model to a larger one. Source: `experiments/results/wulver/verdict.json` (Wulver, A100 MIG 2g.10gb, commit `1c9ef2d`).
+
+Mean loss in nats per token at the primary budget C0 (Wulver):
+
+| Model | Step | 16-bit | 8-bit | 4-bit | 4-bit penalty |
+|---|---|---|---|---|---|
+| pythia-70m | 143000 | 3.7091 | 3.7173 | 3.9128 | +0.2037 |
+| pythia-160m | 32000 | 3.2401 | 3.2424 | 3.2942 | +0.0542 |
+| pythia-410m (A) | 9000 | 3.1525 | 3.1533 | 3.1811 | +0.0287 |
+| pythia-1b (B) | 3000 | 3.3685 | 3.3690 | 3.3780 | +0.0095 |
+| pythia-2.8b | 1000 | 4.4596 | 4.4597 | 4.4664 | +0.0068 |
+
+The 4-bit penalty shrinks as model size grows, as the claim assumes. At this budget it is about ten times too small to close the 16-bit gap between A and B (0.216).
+
+Exploratory results, which cannot change the verdict (all in [`report/assets/results_summary.md`](report/assets/results_summary.md)):
+
+- The same comparison at 8-bit, and at budgets C0/4 and C0/16 at 4-bit and 8-bit, also has its interval entirely below 0.
+- After removing same-story articles (TF-IDF cosine similarity of 0.5 or more to an earlier article, protocol section 8), 872 articles remain; mean d −0.1972, 95% interval [−0.2006, −0.1939].
+- Colab (Tesla T4) repeats the C0 comparison with the same A, B and verdict; mean d −0.1969, 95% interval [−0.2001, −0.1937].
+- The fitted optimum and the PolyPythias seed analysis of protocol section 8 were not performed.
+
+![Mean loss against model size](report/assets/loss_vs_size.png)
+
+![Quantization penalty against model size](report/assets/penalty_vs_logN.png)
+
+![Mean loss against peak inference memory](report/assets/memory_vs_loss.png)
+
+The values plotted are listed in [`report/assets/plotted_values.csv`](report/assets/plotted_values.csv).
 
 ## References
 
