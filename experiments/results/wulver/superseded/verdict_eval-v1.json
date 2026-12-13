@@ -1,0 +1,41 @@
+[
+  {
+    "budget": "C0",
+    "fp16_mean_loss": {
+      "pythia-70m": 3.70913555765152,
+      "pythia-160m": 3.2400517218112945,
+      "pythia-410m": 3.1524578330516815,
+      "pythia-1b": 3.368517435789108,
+      "pythia-2.8b": 2.4561468336582184
+    },
+    "A": "pythia-2.8b",
+    "verdict": null
+  },
+  {
+    "budget": "C0/4",
+    "fp16_mean_loss": {
+      "pythia-70m": 3.6665417478084565,
+      "pythia-160m": 3.401548991203308,
+      "pythia-410m": 3.8013951082229616,
+      "pythia-1b": 4.381156908273697,
+      "pythia-2.8b": 2.4561468336582184
+    },
+    "A": "pythia-2.8b",
+    "verdict": null
+  },
+  {
+    "budget": "C0/16",
+    "fp16_mean_loss": {
+      "pythia-70m": 3.7645787513256073,
+      "pythia-160m": 3.9135332169532777,
+      "pythia-410m": 5.78418199968338,
+      "pythia-1b": 6.285873157978058,
+      "pythia-2.8b": 2.4561468336582184
+    },
+    "A": "pythia-2.8b",
+    "verdict": null
+  },
+  {
+    "verdict": "Untestable with these models"
+  }
+]
