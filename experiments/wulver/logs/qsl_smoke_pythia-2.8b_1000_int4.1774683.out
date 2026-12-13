@@ -1,0 +1,56 @@
+job 1774683 on n0802, 2026-12-12T20:20:42-05:00
+config: pythia-2.8b step1000 int4 --smoke --scratch natural
+code: 1613606ba3355e07680b3b9398b0fd6527281028 (eval-v1-53-g1613606)
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+NVIDIA A100-PCIE-40GB, 40960 MiB, 580.159.04
+sample tokens: (1000, 512)
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 83.77it/s]
+Loading weights:   0%|          | 0/388 [00:00<?, ?it/s]Loading weights:   0%|          | 1/388 [00:00<00:49,  7.82it/s]Loading weights:   1%|          | 2/388 [00:00<00:50,  7.65it/s]Loading weights:   4%|▎         | 14/388 [00:00<00:08, 46.67it/s]Loading weights:   8%|▊         | 32/388 [00:00<00:04, 87.11it/s]Loading weights:  12%|█▏        | 48/388 [00:00<00:03, 105.97it/s]Loading weights:  16%|█▌        | 62/388 [00:00<00:02, 111.90it/s]Loading weights:  21%|██        | 80/388 [00:00<00:02, 127.52it/s]Loading weights:  25%|██▍       | 96/388 [00:00<00:02, 128.56it/s]Loading weights:  28%|██▊       | 110/388 [00:01<00:02, 126.40it/s]Loading weights:  33%|███▎      | 128/388 [00:01<00:01, 131.96it/s]Loading weights:  37%|███▋      | 142/388 [00:01<00:05, 48.57it/s] Loading weights:  39%|███▉      | 152/388 [00:02<00:07, 30.13it/s]Loading weights:  41%|████      | 160/388 [00:03<00:09, 24.34it/s]Loading weights:  43%|████▎     | 168/388 [00:03<00:09, 23.71it/s]Loading weights:  45%|████▍     | 173/388 [00:03<00:09, 22.59it/s]Loading weights:  46%|████▌     | 177/388 [00:04<00:10, 20.42it/s]Loading weights:  46%|████▋     | 180/388 [00:04<00:12, 17.25it/s]Loading weights:  47%|████▋     | 183/388 [00:04<00:13, 14.86it/s]Loading weights:  48%|████▊     | 188/388 [00:05<00:12, 15.72it/s]Loading weights:  49%|████▉     | 192/388 [00:05<00:12, 16.09it/s]Loading weights:  50%|█████     | 194/388 [00:05<00:12, 15.21it/s]Loading weights:  52%|█████▏    | 200/388 [00:05<00:11, 16.67it/s]Loading weights:  53%|█████▎    | 204/388 [00:06<00:11, 16.00it/s]Loading weights:  53%|█████▎    | 206/388 [00:06<00:13, 13.29it/s]Loading weights:  55%|█████▍    | 212/388 [00:06<00:11, 15.66it/s]Loading weights:  56%|█████▌    | 216/388 [00:07<00:11, 14.35it/s]Loading weights:  56%|█████▌    | 218/388 [00:07<00:14, 11.90it/s]Loading weights:  58%|█████▊    | 224/388 [00:07<00:11, 14.68it/s]Loading weights:  59%|█████▉    | 228/388 [00:08<00:12, 13.10it/s]Loading weights:  59%|█████▉    | 230/388 [00:08<00:14, 10.65it/s]Loading weights:  61%|██████    | 236/388 [00:08<00:10, 13.85it/s]Loading weights:  62%|██████▏   | 240/388 [00:08<00:10, 14.04it/s]Loading weights:  62%|██████▏   | 242/388 [00:09<00:10, 13.80it/s]Loading weights:  64%|██████▍   | 248/388 [00:09<00:07, 18.26it/s]Loading weights:  65%|██████▍   | 252/388 [00:09<00:06, 20.49it/s]Loading weights:  66%|██████▌   | 255/388 [00:09<00:06, 21.21it/s]Loading weights:  67%|██████▋   | 261/388 [00:09<00:04, 28.62it/s]Loading weights:  68%|██████▊   | 265/388 [00:09<00:04, 27.35it/s]Loading weights:  69%|██████▉   | 269/388 [00:09<00:04, 24.89it/s]Loading weights:  70%|███████   | 272/388 [00:10<00:04, 24.02it/s]Loading weights:  72%|███████▏  | 278/388 [00:10<00:04, 24.54it/s]Loading weights:  74%|███████▍  | 288/388 [00:10<00:02, 36.26it/s]Loading weights:  75%|███████▌  | 292/388 [00:10<00:02, 36.20it/s]Loading weights:  76%|███████▋  | 296/388 [00:10<00:02, 32.57it/s]Loading weights:  77%|███████▋  | 300/388 [00:10<00:02, 33.36it/s]Loading weights:  79%|███████▉  | 306/388 [00:11<00:02, 38.33it/s]Loading weights:  80%|████████  | 312/388 [00:11<00:02, 36.13it/s]Loading weights:  81%|████████▏ | 316/388 [00:11<00:02, 32.11it/s]Loading weights:  82%|████████▏ | 320/388 [00:11<00:02, 33.20it/s]Loading weights:  84%|████████▎ | 324/388 [00:11<00:01, 34.34it/s]Loading weights:  85%|████████▌ | 330/388 [00:11<00:01, 40.24it/s]Loading weights:  87%|████████▋ | 336/388 [00:11<00:01, 36.31it/s]Loading weights:  88%|████████▊ | 340/388 [00:12<00:01, 34.05it/s]Loading weights:  90%|████████▉ | 348/388 [00:12<00:01, 28.30it/s]Loading weights:  93%|█████████▎| 360/388 [00:12<00:00, 41.16it/s]Loading weights:  94%|█████████▍| 365/388 [00:12<00:00, 38.62it/s]Loading weights:  95%|█████████▌| 370/388 [00:12<00:00, 34.95it/s]Loading weights:  96%|█████████▋| 374/388 [00:13<00:00, 30.01it/s]Loading weights:  99%|█████████▉| 384/388 [00:13<00:00, 27.68it/s]Loading weights: 100%|██████████| 388/388 [00:13<00:00, 28.64it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1438.93it/s]
+{
+  "model": "pythia-2.8b",
+  "step": 1000,
+  "precision": "int4",
+  "platform": "wulver",
+  "hostname": "n0802",
+  "slurm_job_id": "1774683",
+  "gpu": "NVIDIA A100-PCIE-40GB MIG 2g.10gb",
+  "versions": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "transformers": "5.27.1",
+    "bitsandbytes": "0.51.0",
+    "accelerate": "1.16.0"
+  },
+  "git_commit": "1613606ba3355e07680b3b9398b0fd6527281028",
+  "batch_size": 1,
+  "smoke": true,
+  "n_docs": 4,
+  "load_seconds": 46.3,
+  "eval_seconds": 1.0,
+  "peak_memory_gb": {
+    "load": 1.86,
+    "inference": 2.135
+  },
+  "mean_loss": 4.723201513290405,
+  "weights": {
+    "repo": "EleutherAI/pythia-2.8b",
+    "revision": "step1000",
+    "commit": "cc81f94ea2acd24862163f15126427b85b98caac",
+    "layout": "sharded",
+    "files": {
+      "model-00001-of-00002.safetensors": "f6a6c2f8f40825a56d414cb2d26b0c7c2b41c98259b74c779735b15a30d7138c",
+      "model-00002-of-00002.safetensors": "a17e4ecc75e66cd34ea41aae147ea3cbe7165788d1f84054ab83c023385c8669"
+    },
+    "main_commit": "2a259cdd96a4beb1cdf467512e3904197345f6a9"
+  },
+  "scratch": "natural",
+  "chunk_losses": [
+    4.695286750793457,
+    4.914608478546143,
+    4.734181880950928,
+    4.548728942871094
+  ]
+}
+finished 2026-12-12T20:22:37-05:00
