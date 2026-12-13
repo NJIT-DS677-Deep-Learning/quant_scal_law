@@ -10,6 +10,12 @@ of the figures):
                         16-bit, same checkpoint) against log10 N, one panel per budget
   memory_vs_loss.png    peak inference memory against mean loss, one panel per budget
   plotted_values.csv    budget, model, N, step, precision, mean loss, penalty, memory
+  design.png            design schematic: N against training tokens D, the three
+                        constant-compute lines C = 6ND and the checkpoint used for each model
+                        (needs no results)
+  d_histogram.png       histogram of the per-document differences d = 4-bit loss of A minus
+                        4-bit loss of B at the budget of the verdict; written only when the
+                        folder holds verdict.json (from src/analysis.py) naming A and B
 
 The figures are descriptive. They do not compute or change the verdict, which comes only
 from src/analysis.py. Configurations without a results file are left out of the figures and
@@ -29,7 +35,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter  # noqa: E402
 
-from matching import MODELS, N, checkpoints  # noqa: E402
+from matching import BUDGETS as BUDGET_FACTOR, MODELS, N, TOKENS_PER_STEP, checkpoints, compute  # noqa: E402
 
 BUDGETS = ["C0", "C0/4", "C0/16"]
 PRECISIONS = ["fp16", "int8", "int4"]
@@ -93,7 +99,7 @@ def _style(ax, title):
 
 
 def _panels(ylabel):
-    fig, axes = plt.subplots(1, len(BUDGETS), figsize=(12, 4), sharey=True, constrained_layout=True)
+    fig, axes = plt.subplots(1, len(BUDGETS), figsize=(8.5, 3.6), sharey=True, constrained_layout=True)
     axes[0].set_ylabel(ylabel, color=TEXT)
     return fig, axes
 
@@ -163,7 +169,7 @@ def plot_memory(table, path):
         ax.xaxis.set_major_locator(LogLocator(subs=(1, 2, 5)))
         ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
         ax.xaxis.set_minor_formatter(NullFormatter())
-        ax.set_xlabel("peak inference memory (GB, log scale)", color=TEXT)
+        ax.set_xlabel("peak memory (GB, log scale)", color=TEXT)
         _style(ax, f"budget {b}")
     _legend(fig, axes)
     fig.savefig(path, dpi=DPI)
@@ -178,6 +184,67 @@ def write_table(table, path):
         w.writerows(table)
 
 
+def plot_design(path):
+    """N against D on log axes, with C = 6ND fixed along each budget's line."""
+    fig, ax = plt.subplots(figsize=(7, 4.5), constrained_layout=True)
+    c0 = compute(MODELS[0], checkpoints("C0")[MODELS[0]])
+    dash = {"C0": "-", "C0/4": "--", "C0/16": ":"}
+    shade = {"C0": "#191919", "C0/4": "#555555", "C0/16": "#888888"}
+    d_lo, d_hi = 5e7, 6e11
+    for b in BUDGETS:
+        c = c0 / BUDGET_FACTOR[b]
+        ax.plot([d_lo, d_hi], [c / (6 * d_lo), c / (6 * d_hi)], dash[b], color=shade[b], linewidth=1.2,
+                label=f"{b}: C = {c:.1e} FLOPs", zorder=1)
+        for m, step in checkpoints(b).items():
+            ax.plot(step * TOKENS_PER_STEP, N[m], marker="o", markersize=6, color=shade[b], zorder=3,
+                    markeredgecolor="white", markeredgewidth=0.8)
+            if b == "C0":
+                ax.annotate(f"{m.replace('pythia-', '')}, step {step:,}", (step * TOKENS_PER_STEP, N[m]),
+                            textcoords="offset points", xytext=(7, 3), fontsize=8, color="#444444")
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlim(d_lo, d_hi)
+    ax.set_ylim(8e6, 6e9)
+    ax.set_xlabel("training tokens seen D (step x 2,097,152)", color=TEXT)
+    ax.set_ylabel("non-embedding parameters N", color=TEXT)
+    _style(ax, "compute-matched checkpoints")
+    ax.legend(frameon=False, fontsize=8, loc="upper right")
+    fig.savefig(path, dpi=DPI)
+    plt.close(fig)
+
+
+def d_values(results):
+    """(budget, A, B, d) from verdict.json in the folder, or None when there is none."""
+    f = Path(results) / "verdict.json"
+    if not f.exists():
+        return None
+    v = json.loads(f.read_text())[-1]
+    if not v.get("B"):
+        return None
+    steps = checkpoints(v["budget"])
+    la, lb = (json.loads((Path(results) / f"{m}_step{steps[m]}_int4.json").read_text())["losses"]
+              for m in (v["A"], v["B"]))
+    return v["budget"], v["A"], v["B"], [a - b for a, b in zip(la, lb)]
+
+
+def plot_d_histogram(dv, path):
+    budget, a, b, d = dv
+    fig, ax = plt.subplots(figsize=(7, 3.8), constrained_layout=True)
+    ax.hist(d, bins=40, color=COLOR["int4"], edgecolor="white", linewidth=0.5)
+    ax.axvline(0, color=TEXT, linewidth=1.2)
+    ax.annotate("d = 0", (0, 1), xycoords=("data", "axes fraction"), xytext=(-4, -4),
+                textcoords="offset points", ha="right", va="top", fontsize=8, color=TEXT)
+    mean = sum(d) / len(d)
+    ax.axvline(mean, color="#666666", linewidth=1, linestyle="--")
+    ax.annotate(f"mean {mean:+.4f}", (mean, 1), xycoords=("data", "axes fraction"), xytext=(4, -4),
+                textcoords="offset points", ha="left", va="top", fontsize=8, color="#444444")
+    ax.set_xlabel(f"d = 4-bit loss of {a} - 4-bit loss of {b} (nats per token)", color=TEXT)
+    ax.set_ylabel("articles", color=TEXT)
+    _style(ax, f"budget {budget}, {len(d):,} articles")
+    fig.savefig(path, dpi=DPI)
+    plt.close(fig)
+
+
 def make_all(results, out):
     found, missing = load(results)
     if not found:
@@ -189,6 +256,10 @@ def make_all(results, out):
     plot_penalty(table, out / "penalty_vs_logN.png")
     plot_memory(table, out / "memory_vs_loss.png")
     write_table(table, out / "plotted_values.csv")
+    plot_design(out / "design.png")
+    dv = d_values(results)
+    if dv is not None:
+        plot_d_histogram(dv, out / "d_histogram.png")
     return table, missing
 
 
