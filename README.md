@@ -151,6 +151,7 @@ Notes on Colab:
 
 - Evaluation runs use a fresh runtime (Runtime > Disconnect and delete runtime, then connect again) in which only `requirements.txt` has been installed. The replication anchor installs the LM Evaluation Harness (`requirements-anchor.txt`), which changes other libraries (it downgrades `huggingface_hub`, which then has to be restored to 2.7.0); a runtime used for the anchor is not reused for evaluation runs.
 - A free Colab account has one GPU runtime at a time. Another open runtime has to be disconnected first.
+- When Colab is driven through the Colab MCP server (as Claude Code does), the server opens its notebook in the system's default browser, so the default browser must be the one signed in to Colab. If the wrong browser opens, change the default browser and reconnect the server with `/mcp`.
 - Results are kept only while the runtime lives. The launcher downloads them as a zip archive at the end, to the browser's download folder.
 - Colab results are written to `experiments/results/colab/` and are never mixed with Wulver results in one comparison (README, "Clarifications after the freeze", entry 2).
 
