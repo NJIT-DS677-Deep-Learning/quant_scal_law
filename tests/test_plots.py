@@ -92,5 +92,31 @@ class TestPlots(unittest.TestCase):
         self.assertIsNone(row[0]["inference_memory_gb"])
 
 
-if __name__ == "__main__":
-    unittest.main()
+class TestDesignAndHistogram(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.res = Path(self.tmp.name) / "results"
+        self.out = Path(self.tmp.name) / "figures"
+        self.res.mkdir()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_design_always_written_histogram_needs_verdict(self):
+        fake(self.res)
+        plots.make_all(self.res, self.out)
+        self.assertGreater((self.out / "design.png").stat().st_size, 1000)
+        self.assertFalse((self.out / "d_histogram.png").exists())
+
+    def test_histogram_values_are_int4_differences(self):
+        loss = {"pythia-410m": [3.0, 3.1, 3.2], "pythia-1b": [3.5, 3.0, 3.4]}
+        fake(self.res, override={("C0", m, "int4"): {"losses": v} for m, v in loss.items()})
+        (self.res / "verdict.json").write_text(json.dumps(
+            [{"budget": "C0", "A": "pythia-410m", "B": "pythia-1b"}]))
+        budget, a, b, d = plots.d_values(self.res)
+        self.assertEqual((budget, a, b), ("C0", "pythia-410m", "pythia-1b"))
+        for x, y in zip(d, [-0.5, 0.1, -0.2]):
+            self.assertAlmostEqual(x, y)
+        plots.make_all(self.res, self.out)
+        self.assertGreater((self.out / "d_histogram.png").stat().st_size, 1000)
+
