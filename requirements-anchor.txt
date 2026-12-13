@@ -1,0 +1,5 @@
+# Replication anchor only (Colab), installed after requirements.txt. Not installed on Wulver.
+# lm-eval 0.4.13 pulls huggingface_hub down to 1.33, which transformers 5.27.1 refuses to
+# import; huggingface_hub 2.7.0 is restored afterwards (pip then reports a metadata conflict
+# with datasets, but LAMBADA loads and the harness runs).
+lm-eval==0.4.13
