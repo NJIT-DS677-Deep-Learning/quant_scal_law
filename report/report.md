@@ -7,7 +7,7 @@
 **December 13, 2026**
 
 - **Repository:** https://github.com/NJIT-DS677-Deep-Learning/quant_scal_law
-- **Video presentation:** [[TBD: video link]]
+- **Video presentation:** https://drive.google.com/file/d/1TlBGR9gsDYIccnID8-crhrJUhtttDbbW/view?usp=sharing
 
 > **Claim.** It is claimed that 4-bit post-training quantization moves the loss-minimizing model size among compute-matched Pythia checkpoints (equal training compute, C ≈ 6ND) to a larger model than at 16-bit precision, and this claim will be tested against the 16-bit evaluation of the same checkpoints as baseline on BBC News articles from June 2025 (`RealTimeData/bbc_news_alltime`, subset `2025-06`).
 
