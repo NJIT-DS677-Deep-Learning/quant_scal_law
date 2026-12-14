@@ -85,7 +85,7 @@ The frozen protocol states that deviations are recorded in its section 12. To ke
 **[TO BE REVISED]**
 
 - Final report (PDF): *to be added*
-- Video presentation: *to be added*
+- Video presentation: https://drive.google.com/file/d/1TlBGR9gsDYIccnID8-crhrJUhtttDbbW/view?usp=sharing
 - Demo notebook: [`demo/demo.ipynb`](demo/demo.ipynb) (runs the method on scratch text and shows the project results)
 - Results summary: [`report/assets/results_summary.md`](report/assets/results_summary.md)
 
